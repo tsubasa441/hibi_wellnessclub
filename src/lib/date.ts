@@ -39,6 +39,19 @@ export function getJstMonthBounds(yearMonth: string): { start: string; end: stri
   return { start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString() };
 }
 
+// 指定した「YYYY-MM-DD」のJST基準の0:00・23:59:59.999をUTC ISO文字列で返す
+export function getJstDayBounds(date: string): { start: string; end: string } {
+  const [y, m, d] = date.split("-").map(Number);
+  const startMs = Date.UTC(y, m - 1, d, 0, 0, 0, 0) - JST_OFFSET_MS;
+  const endMs = Date.UTC(y, m - 1, d + 1, 0, 0, 0, 0) - JST_OFFSET_MS - 1;
+  return { start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString() };
+}
+
+// JST基準の前日「YYYY-MM-DD」
+export function getYesterdayJst(now: Date = new Date()): string {
+  return getTodayJst(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+}
+
 // 管理画面の datetime-local 入力欄用: UTCで保存されたISO日時を、
 // JSTの壁時計時刻として "YYYY-MM-DDTHH:mm" 形式に変換する（<input type="datetime-local">にそのまま渡せる）
 export function toJstDateTimeLocal(iso: string): string {

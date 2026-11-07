@@ -21,12 +21,12 @@ async function award(
   await supabase.from("user_badges").insert({ user_id: userId, badge_id: badge.id, period });
 }
 
-// チェックイン時・cronから呼ぶ
+// チェックイン時・cronから呼ぶ。cron は前日の月を渡す（月初の実行で前月末のイベントを前月分として判定するため）
 export async function checkEventBadges(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
+  ym: string = getYearMonthJst()
 ): Promise<void> {
-  const ym = getYearMonthJst();
   const { start, end } = getJstMonthBounds(ym);
 
   // 今月チェックインした予約とそのイベント種別を取得（チェックインが参加の条件）。

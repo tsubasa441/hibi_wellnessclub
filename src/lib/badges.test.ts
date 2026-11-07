@@ -45,6 +45,20 @@ describe("checkEventBadges", () => {
     expect(from).toHaveBeenCalledTimes(3);
   });
 
+  it("対象月を渡すと、その月のチェックインで数え、その月の period で付与する（月初の cron 用）", async () => {
+    const { supabase, from } = createSupabaseMock();
+    const gte = vi.fn();
+    const lte = vi.fn();
+    from.mockReturnValueOnce(chainable({ data: [{ event_type: "yoga" }] }, { gte, lte }));
+    const insert = mockBadgeAward(from, "badge-yoga-first");
+
+    await checkEventBadges(supabase, "user-1", "2026-06");
+
+    expect(gte).toHaveBeenCalledWith("checked_in_at", "2026-05-31T15:00:00.000Z");
+    expect(lte).toHaveBeenCalledWith("checked_in_at", "2026-06-30T14:59:59.999Z");
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ period: "2026-06" }));
+  });
+
   it("同月3回参加すると種目初参加バッジと3 Classesバッジの両方が付与される", async () => {
     const { supabase, from } = createSupabaseMock();
     const bookings = Array.from({ length: 3 }, () => ({ event_type: "training" }));

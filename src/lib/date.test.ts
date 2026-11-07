@@ -4,6 +4,8 @@ import {
   getTodayJst,
   getYearMonthJst,
   getJstMonthBounds,
+  getJstDayBounds,
+  getYesterdayJst,
   toJstDateTimeLocal,
   fromJstDateTimeLocal,
 } from "@/lib/date";
@@ -100,5 +102,29 @@ describe("toJstDateTimeLocal / fromJstDateTimeLocal", () => {
     const original = "2026-11-15T10:30:00.000Z";
     const local = toJstDateTimeLocal(original);
     expect(fromJstDateTimeLocal(local)).toBe(original);
+  });
+});
+
+describe("getJstDayBounds", () => {
+  it("JSTの0:00〜23:59:59.999をUTC ISO文字列で返す", () => {
+    const { start, end } = getJstDayBounds("2026-10-31");
+    expect(start).toBe("2026-10-30T15:00:00.000Z");
+    expect(end).toBe("2026-10-31T14:59:59.999Z");
+  });
+
+  it("月末・年末をまたいでも正しい", () => {
+    expect(getJstDayBounds("2026-12-31").end).toBe("2026-12-31T14:59:59.999Z");
+    expect(getJstDayBounds("2027-01-01").start).toBe("2026-12-31T15:00:00.000Z");
+  });
+});
+
+describe("getYesterdayJst", () => {
+  it("JST基準の前日を返す（UTCではまだ前々日の時刻でも）", () => {
+    // 2026-10-31 17:00 UTC = 2026-11-01 02:00 JST（Cron の実行時刻）
+    expect(getYesterdayJst(new Date("2026-10-31T17:00:00Z"))).toBe("2026-10-31");
+  });
+
+  it("年またぎ", () => {
+    expect(getYesterdayJst(new Date("2026-12-31T17:00:00Z"))).toBe("2026-12-31");
   });
 });
