@@ -28,6 +28,9 @@ export default function AdminNav() {
           <Link href="/admin/support" className="font-outfit text-xs text-ink-700 hover:text-ink-800 transition">
             お問い合わせ
           </Link>
+          <Link href="/admin/links" className="font-outfit text-xs text-ink-700 hover:text-ink-800 transition">
+            リンク集
+          </Link>
           <Link href="/home" className="font-outfit text-xs text-ink-700 hover:text-ink-800 transition">
             ユーザー画面へ
           </Link>

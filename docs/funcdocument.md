@@ -113,7 +113,7 @@
 
 **記録の保持（2026-10-27）**：`bookings.user_id` → `profiles`、`bookings.event_id` → `events` の外部キーは `on delete set null`。退会（`auth.users` の削除）やイベントの削除で予約は消えず、誰の・どのイベントのものか分からない形で、支払いの記録として残る。
 
-**自動削除（毎日、`GET /api/cron/cleanup`）**：お問い合わせは最後のやり取りから30日たったスレッドを丸ごと削除する（`src/lib/dataRetention.ts`）。`rate_limits` は1日より古い行を削除する。
+**自動削除（毎日、`GET /api/cron/cleanup`）**：お問い合わせは最後のやり取りから30日たったスレッドを丸ごと削除する（`src/lib/dataRetention.ts`）。`rate_limits` は1日より古い行を削除する。リンク集（`link_items`）は開催日が過ぎた行を削除する。
 
 ### badges
 
@@ -202,6 +202,21 @@ RLS は SELECT のみ（本人のスレッド、または管理者）。書き�
 
 RLS は有効で、ポリシーは設けない（読み書きは API が service_role で行う）。リンクを押すと行を消し、期限切れの行は毎日の `/api/cron/cleanup` が消す。
 
+### link_items（2026-12-26 追加、`039_link_items.sql`）
+
+リンク集（`/links`）に載せるリンク。入力チェックは `src/lib/linkItems.ts` の `validateLinkItem`。
+
+| カラム | 型 | 備考 |
+|--------|-----|------|
+| id | uuid | PK |
+| title | text | 1〜50文字 |
+| url | text | https のみ、2000文字以内 |
+| event_date | date | 開催日（日本時間）。翌日から公開ページに出ない。null は期限なし |
+| is_visible | boolean | 公開ページに表示するか。既定 true |
+| created_at | timestamptz | |
+
+RLS：SELECT は全員（表示中かつ期限内のもののみ）、管理者は全件。INSERT / UPDATE / DELETE は管理者のみ。
+
 ### rate_limits
 
 API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` の `checkRateLimit()` から `check_rate_limit` RPC（service_role専用）経由でのみ読み書きされる。ユーザーやadmin画面から直接参照することはない。
@@ -238,8 +253,10 @@ API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` �
 | POST | `/api/account/email` | メールアドレス変更の申し込み（マイページから。現在のパスワードを確認して保存し、今のアドレスへ確認メールを送る。5回/600秒のレート制限。2026-10-24 追加、2026-11-01 変更。@docs/authdesign.md 参照） | 必要（本人のみ） |
 | POST | `/api/account/email/confirm` | 今のアドレスのリンクの確認ページから呼ばれ、新しいアドレスへ確認メールを送る。そのリンクで切り替わる（2026-11-01 追加。10回/600秒、IP 単位） | 不要（メールのトークン） |
 | GET | `/api/cron/badges` | 月次バッジボーナス付与（Vercel Cron。GETのみexport、Vercel Cronの既定に合わせた実装） | 不要（Cron Secret） |
-| GET | `/api/cron/cleanup` | 古いデータの削除（毎日 3:00 JST。30日やり取りのないお問い合わせ・古い `rate_limits`） | 不要（Cron Secret） |
+| GET | `/api/cron/cleanup` | 古いデータの削除（毎日 3:00 JST。30日やり取りのないお問い合わせ・古い `rate_limits`・開催日を過ぎた `link_items`） | 不要（Cron Secret） |
 | POST | `/api/rank/notify` | ランクアップ通知の既読化 | 必要 |
+| POST | `/api/admin/links` | リンク集のリンクの追加 | 必要（管理者のみ） |
+| PATCH / DELETE | `/api/admin/links/[id]` | リンク集のリンクの更新・削除 | 必要（管理者のみ） |
 | POST | `/api/admin/events` | イベント作成（`event_options` の作成を含む） | 必要（管理者のみ） |
 | PATCH | `/api/admin/events/[id]` | イベント更新（`event_options` を置き換え方式で更新） | 必要（管理者のみ） |
 | DELETE | `/api/admin/events/[id]` | イベント削除（物理削除。終了済みはそのまま削除、開催中は不可、これからのイベントは「中止」として確定予約を全額返金・ポイント払い戻し・中止のお知らせメール（`src/lib/eventCancellation.ts`）のあと削除。返金に失敗した予約があれば削除せず非公開にして 500） | 必要（管理者のみ） |

@@ -81,6 +81,7 @@ src/
 │   ├── checkin/page.tsx        # チェックイン（下ナビ中央。本日開催の予約を大きなボタンでチェックイン。無ければ次の予約を案内）
 │   ├── mypage/page.tsx         # マイページ（プロフィール・ショートカット・アカウント設定。法定ページへのリンクは最下部のフッター）
 │   ├── faq/page.tsx            # よくあるご質問（質問と回答はページ内の定数。details/summary で開閉。認証不要）
+│   ├── links/page.tsx           # リンク集（Google フォーム等へのリンク一覧。認証不要）
 │   ├── support/page.tsx        # お問い合わせ（運営とのチャット。開いた時点で運営からの返信を既読にする）
 │   ├── auth/
 │   │   ├── confirm/route.ts         # 再設定メールのリンク先。GET は検証せず /auth/verify へリダイレクト（リンクの先読みでトークンが消費されないように）。POST（確認ページのボタン）で token_hash を verifyOtp して /auth/reset-password へ 303
@@ -108,6 +109,7 @@ src/
 │   │           ├── page.tsx             # イベント編集
 │   │           ├── DeleteEventButton.tsx  # 削除・中止ボタン（終了済み／開催中／これから で確認文を出し分け。Client Component）
 │   │           └── participants/page.tsx  # 参加者一覧・CSVダウンロード導線
+│   │   ├── links/                # リンク集の管理（page.tsx・LinkManager.tsx）
 │   │   └── support/
 │   │       ├── page.tsx          # お問い合わせ一覧（ユーザーごとのスレッド・未読数・未返信）
 │   │       └── [userId]/page.tsx # 1人とのやり取り・返信（開いた時点でユーザーからのメッセージを既読にする）
@@ -133,6 +135,7 @@ src/
 │       ├── profile/nickname/route.ts      # ニックネーム変更（マイページから）
 │       ├── support/messages/route.ts      # お問い合わせの送信（保存→運営へメール通知）
 │       ├── admin/support/[userId]/messages/route.ts  # お問い合わせへの返信（管理者のみ。保存→ユーザーへメール通知）
+│       ├── admin/links/                    # リンク集 POST 追加 / [id] PATCH 更新・DELETE 削除（管理者のみ）
 │       └── admin/events/
 │           ├── route.ts                    # POST イベント作成
 │           └── [id]/
@@ -164,6 +167,7 @@ src/
 │   ├── refunds.ts              # Square / PayPay の全額返金（イベント中止用）
 │   ├── authStyles.ts           # 認証系画面（ログイン・登録完了・パスワード再設定）共通の入力欄・ラベル・ボタン・見出しのクラス
 │   ├── date.ts                 # JST基準の日付・時刻ヘルパー（サーバーの実行タイムゾーンに依存しないための共通処理）
+│   ├── linkItems.ts            # リンク集の入力チェック（https のみ・フォームの編集用 URL の拒否・開催日）と日付の表示
 │   ├── email.ts                # メール送信（Resend）。予約確定・キャンセル・お問い合わせの通知（運営宛て・ユーザー宛て）・キャンセル待ちの空きのお知らせ。全メール共通の外枠 emailLayout（2026-10-27、アプリと同じテイスト：クリームの背景・ロゴ画像・角丸なしの白いカード・インク色の角丸 6px のボタン・最下部に濃い帯のフッター。日時は24時間表記）。ユーザーの入力・イベント名は HTML エスケープして差し込む
 │   ├── support.ts              # お問い合わせ本文の検証（1〜2000文字）とメッセージの型
 │   ├── encrypt.ts              # 名前の暗号化・復号

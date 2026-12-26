@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { chainable, createSupabaseMock } from "@/lib/testUtils/supabaseMock";
-import { deleteExpiredEmailChangeRequests, deleteOldRateLimits, deleteStaleSupportThreads } from "./dataRetention";
+import { deleteExpiredEmailChangeRequests, deleteExpiredLinkItems, deleteOldRateLimits, deleteStaleSupportThreads } from "./dataRetention";
 
 const NOW = new Date("2026-10-27T00:00:00Z");
 const daysAgo = (d: number) => new Date(NOW.getTime() - d * 24 * 60 * 60 * 1000).toISOString();
@@ -49,6 +49,20 @@ describe("deleteExpiredEmailChangeRequests", () => {
 
     expect(from).toHaveBeenCalledWith("email_change_requests");
     expect(ltSpy).toHaveBeenCalledWith("expires_at", NOW.toISOString());
+  });
+});
+
+describe("deleteExpiredLinkItems", () => {
+  it("開催日が日本時間の今日より前のリンクだけを消す", async () => {
+    const { supabase, from } = createSupabaseMock();
+    const ltSpy = vi.fn();
+    from.mockReturnValueOnce(chainable({ error: null }, { lt: ltSpy }));
+
+    // 日本時間では 10/28 の 3:00
+    await deleteExpiredLinkItems(supabase, new Date("2026-10-27T18:00:00Z"));
+
+    expect(from).toHaveBeenCalledWith("link_items");
+    expect(ltSpy).toHaveBeenCalledWith("event_date", "2026-10-28");
   });
 });
 

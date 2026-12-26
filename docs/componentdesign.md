@@ -49,6 +49,7 @@
 | EventOptionFields | `app/events/[id]/EventOptionFields.tsx` | イベント選択項目の入力（単一=`<select>` / 複数=チェックボックスパネル型ドロップダウン） | ✅ |
 | CheckInButton | `app/bookings/CheckInButton.tsx` | 予約カードのチェックインボタン。現在時刻を30秒ごとに再評価し、イベント開始30分前〜開始15分後のみ活性（`src/lib/checkinWindow.ts`。2026-10-25、依頼者の指定で開始〜終了から変更）。開始30分前より前は「開始30分前からチェックインできます」、受付を過ぎると「受付終了」。チェックイン済みは「チェックイン済み」表示。`size="lg"` はチェックイン画面（`/checkin`）用の横幅いっぱいのボタン | ✅ |
 | VerifyForm | `app/auth/verify/VerifyForm.tsx` | パスワード再設定の確認ページのフォーム。「パスワードを再設定する」ボタンで `POST /auth/confirm`。送信中はボタンを無効化して二重押しを防ぐ | ✅ |
+| LinkManager | `app/admin/links/LinkManager.tsx` | リンク集の追加フォームと一覧（その場で編集・削除） | ✅ |
 | AdminNav | `app/admin/AdminNav.tsx` | 管理画面用ナビ（ログアウト・ユーザー画面への導線） | ✅ |
 | EventForm | `app/admin/events/EventForm.tsx` | イベント作成/編集共通フォーム | ✅ |
 | DeleteEventButton | `app/admin/events/[id]/DeleteEventButton.tsx` | イベント削除の確認ダイアログ。終了済み＝内容を削除（参加・支払いの記録は残る）、これからで予約あり＝「イベントを中止する（n人に返金）」、開催中＝ボタンを出さず案内のみ。返金に失敗した予約があればエラーに予約 ID を出す | ✅ |
