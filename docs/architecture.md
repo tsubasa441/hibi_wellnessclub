@@ -57,10 +57,10 @@ src/
 │   ├── icon.png                # favicon（ロゴの H を白、背景 ink-700。512px）
 │   ├── apple-icon.png          # ホーム画面に追加したときのアイコン（180px）
 │   ├── opengraph-image.jpg     # リンクを共有したときの画像（1200×630。トップの写真・ロゴ・コピー）
-│   ├── page.tsx                # トップページ（/）
-│   ├── HeroBackground.tsx      # トップページ背景の写真/動画クロスフェード切替（Client Component）
+│   ├── page.tsx                # トップページ（/）。リンク集（Google フォーム等へのリンク一覧）とログインへの入口
+│   ├── HeroBackground.tsx      # トップページ背景の写真/動画クロスフェード切替（Client Component。2026-12-26 から未使用）
 │   ├── AccountDeletedToast.tsx # 退会直後のトップに一度だけ出すお知らせ（Toast を約4秒表示し、URL の ?accountDeleted=1 を消す。Client Component）
-│   ├── ProgramCarousel.tsx     # トップページの Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component）
+│   ├── ProgramCarousel.tsx     # トップページの Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component。2026-12-26 から未使用）
 │   ├── login/
 │   │   ├── page.tsx            # 認証チェック（認証済みなら /home へリダイレクト）
 │   │   └── LoginForm.tsx       # ログイン・新規登録フォーム（タブ切り替え・紹介コード対応）
@@ -81,7 +81,7 @@ src/
 │   ├── checkin/page.tsx        # チェックイン（下ナビ中央。本日開催の予約を大きなボタンでチェックイン。無ければ次の予約を案内）
 │   ├── mypage/page.tsx         # マイページ（プロフィール・ショートカット・アカウント設定。法定ページへのリンクは最下部のフッター）
 │   ├── faq/page.tsx            # よくあるご質問（質問と回答はページ内の定数。details/summary で開閉。認証不要）
-│   ├── links/page.tsx           # リンク集（Google フォーム等へのリンク一覧。認証不要）
+│   ├── links/page.tsx           # トップページ（/）へ移るだけ（共有済みの URL 用）
 │   ├── support/page.tsx        # お問い合わせ（運営とのチャット。開いた時点で運営からの返信を既読にする）
 │   ├── auth/
 │   │   ├── confirm/route.ts         # 再設定メールのリンク先。GET は検証せず /auth/verify へリダイレクト（リンクの先読みでトークンが消費されないように）。POST（確認ページのボタン）で token_hash を verifyOtp して /auth/reset-password へ 303
@@ -190,7 +190,7 @@ sentry.server.config.ts         # Sentry初期化設定（Node.jsランタイム
 sentry.edge.config.ts           # Sentry初期化設定（Edgeランタイム）
 public/
 └── videos/
-    └── hibi-top.mp4            # トップページ背景動画（ループ再生）
+    └── hibi-top.mp4            # 旧トップページの背景動画（2026-12-26 から未使用）
 docs/                           # ドキュメント一式
 ```
 

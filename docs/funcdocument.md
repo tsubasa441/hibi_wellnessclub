@@ -204,7 +204,7 @@ RLS は有効で、ポリシーは設けない（読み書きは API が service
 
 ### link_items（2026-12-26 追加、`039_link_items.sql`）
 
-リンク集（`/links`）に載せるリンク。入力チェックは `src/lib/linkItems.ts` の `validateLinkItem`。
+リンク集（トップページ `/`）に載せるリンク。入力チェックは `src/lib/linkItems.ts` の `validateLinkItem`。
 
 | カラム | 型 | 備考 |
 |--------|-----|------|

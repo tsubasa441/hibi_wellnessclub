@@ -22,7 +22,7 @@ export default async function AdminLinksPage() {
       <div className="flex items-center justify-between mb-2">
         <h1 className="font-cormorant text-2xl font-semibold text-ink-700">リンク集</h1>
         <Link
-          href="/links"
+          href="/"
           target="_blank"
           className="font-outfit text-xs text-sage-500 hover:text-sage-600 transition"
         >
