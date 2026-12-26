@@ -120,7 +120,7 @@
 
 ## トップページ（`/`）
 
-2026-12-26、依頼者の指定でリンク集に置き換えた。背景は `bg-nav-bg`、最大幅 `max-w-md`。上から、ロゴ＋「wellness club」、「イベントのお申し込みはこちらから」、リンクのボタン（白・`border-base-200`・角丸 6px・高さ 64px 以上。開催日は `font-outfit`・`sage-600`、タイトルは `font-zenkaku` 太字、右に矢印。リンクが無ければ「現在受付中のイベントはありません」）、「ログイン・新規登録」ボタン（枠線のみ → `/login`）、共通 `Footer`。退会直後のお知らせ（`AccountDeletedToast`）は従来どおり。
+2026-12-26、依頼者の指定でリンク集に置き換えた。背景は `bg-nav-bg`、最大幅 `max-w-md`。上から、ロゴ＋「wellness club」、「イベントのお申し込みはこちらから」、リンクのボタン（白・`border-base-200`・角丸 6px・高さ 64px 以上。開催日は `font-outfit`・`sage-600`、タイトルは `font-zenkaku` 太字、右に矢印。リンクが無ければ「現在受付中のイベントはありません」）、共通 `Footer`。「ログイン・新規登録」ボタンは同日、依頼者の指定で削除（`/login` は URL を直接開く）。退会直後のお知らせ（`AccountDeletedToast`）は従来どおり。
 
 以下は置き換え前の構成の記録（`HeroBackground`・`ProgramCarousel` は未使用のまま残している）。
 

@@ -57,7 +57,7 @@ src/
 │   ├── icon.png                # favicon（ロゴの H を白、背景 ink-700。512px）
 │   ├── apple-icon.png          # ホーム画面に追加したときのアイコン（180px）
 │   ├── opengraph-image.jpg     # リンクを共有したときの画像（1200×630。トップの写真・ロゴ・コピー）
-│   ├── page.tsx                # トップページ（/）。リンク集（Google フォーム等へのリンク一覧）とログインへの入口
+│   ├── page.tsx                # トップページ（/）。リンク集（Google フォーム等へのリンク一覧）。ログインへの入口は置かない
 │   ├── HeroBackground.tsx      # トップページ背景の写真/動画クロスフェード切替（Client Component。2026-12-26 から未使用）
 │   ├── AccountDeletedToast.tsx # 退会直後のトップに一度だけ出すお知らせ（Toast を約4秒表示し、URL の ?accountDeleted=1 を消す。Client Component）
 │   ├── ProgramCarousel.tsx     # トップページの Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component。2026-12-26 から未使用）
@@ -200,7 +200,7 @@ docs/                           # ドキュメント一式
 
 ```
 / トップページ
-  └─[ボタンタップ]→ /login ログイン・新規登録（SIGN IN / SIGN UP タブ）
+  └─[URL を直接開く（トップにボタンは無い。2026-12-26）]→ /login ログイン・新規登録（SIGN IN / SIGN UP タブ）
                       └─[認証成功]→ /home ホーム
                                       ├─[BottomNav: 予約 →「予約済み」]→ /bookings 予約済みイベント一覧（キャンセル）
                                       ├─[BottomNav: 予約]→ /events イベント一覧 ⇔（上部の切り替え）/bookings 予約済み

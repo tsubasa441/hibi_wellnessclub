@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import Image from "next/image";
-import Link from "next/link";
 import Footer from "@/components/Footer";
 import { createClient } from "@/lib/supabase/server";
 import { getTodayJst } from "@/lib/date";
@@ -65,13 +64,6 @@ export default async function HomePage({
         ) : (
           <p className="text-center font-zenkaku text-sm text-ink-400 py-10">現在受付中のイベントはありません</p>
         )}
-
-        <Link
-          href="/login"
-          className="mt-10 flex items-center justify-center min-h-12 border border-ink-500 rounded-md px-5 font-dm text-sm text-ink-500 hover:bg-base-200 transition"
-        >
-          ログイン・新規登録
-        </Link>
       </main>
       <Footer />
     </div>
