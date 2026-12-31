@@ -181,7 +181,7 @@ export default async function HomePage({
                   </tr>
                   <tr>
                     <th scope="row">{t("運営責任者", "Run by")}</th>
-                    <td>中村瞭佑</td>
+                    <td>{t("中村瞭佑", "Nakamura Ryosuke")}</td>
                   </tr>
                   <tr>
                     <th scope="row">{t("活動内容", "What we do")}</th>
