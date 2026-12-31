@@ -295,6 +295,10 @@
 .site .sec {
   padding: 120px var(--pad);
 }
+/* トップの本文は /community と同じ背景色 */
+.site .hero~.sec {
+  background: var(--color-nav-bg);
+}
 .site .sec>p.lead {
   color: var(--grey);
   max-width: 36em;
