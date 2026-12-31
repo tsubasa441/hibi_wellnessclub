@@ -25,7 +25,7 @@ const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-
 // トップページの紹介文（日本語）用。日本語の文字は unicode-range で必要な分だけ読み込まれるため preload しない
 const zenKaku = Zen_Kaku_Gothic_New({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-zenkaku", display: "swap", preload: false });
 
-const SITE_TITLE = "Hibi | フィットネスコミュニティ";
+const SITE_TITLE = "Hibi | ウェルネスコミュニティ";
 const SITE_DESCRIPTION = "ヨガ・トレーニング・ランニング・ボクシング・ピラティスのフィットネスイベントに参加しよう";
 
 export const metadata: Metadata = {

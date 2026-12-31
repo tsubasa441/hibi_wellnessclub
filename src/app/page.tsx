@@ -14,7 +14,7 @@ import AccountDeletedToast from "./AccountDeletedToast";
 
 // 検索や共有では日本語（layout.tsx の既定）を使い、英語を選んだ人のタブだけ英語にする
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getLang()) === "en" ? { title: "Hibi | Fitness community in Fukuoka" } : {};
+  return (await getLang()) === "en" ? { title: "Hibi | Wellness community in Fukuoka" } : {};
 }
 
 export default async function HomePage({
