@@ -135,7 +135,6 @@
   margin-bottom: 22px;
 }
 .site .join {
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 .site .join .how {
@@ -929,6 +928,10 @@
 /* Hibi の紹介。以前のトップと同じロゴと「wellness club」の組み合わせを冒頭に置く */
 .site .group {
   text-align: center;
+  padding-bottom: 0;
+}
+.site .group+.join {
+  padding-top: 64px;
 }
 .site .lockup {
   width: 120px;
@@ -965,6 +968,9 @@
 @media(max-width:820px){
 .site .group {
   padding-top: 56px;
+}
+.site .group+.join {
+  padding-top: 48px;
 }
 .site .lockup {
   width: 104px;
