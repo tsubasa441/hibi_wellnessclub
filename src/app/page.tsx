@@ -1,7 +1,6 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import Link from "next/link";
 import SiteShell from "@/components/site/SiteShell";
 import Footer from "@/components/Footer";
 import HibiLogo from "@/components/site/HibiLogo";
@@ -30,9 +29,8 @@ export default async function HomePage({
   const lang = await getLang();
   const t = pickText(lang);
   const upcoming = await getUpcomingEvents();
-  const dated = upcoming.filter(hasDate);
   const monthEvents = getMonthEvents(upcoming, getTodayJst()).filter(hasDate);
-  const next = dated[0];
+  const next = upcoming.find(hasDate);
   const nextText = next && getEventText(next, lang);
 
   return (
@@ -60,7 +58,7 @@ export default async function HomePage({
                   "We turn the whole city into a studio"
                 )}
               </h1>
-              {next && (
+              {next && nextText && (
                 <div className="side">
                   <span>
                     {t("次の開催　", "Next: ")}
@@ -97,35 +95,6 @@ export default async function HomePage({
                 "We aim to be a place that supports everyone who wants to add new color to their days."
               )}
             </p>
-          </section>
-
-          <section className="sec events">
-            <h2>{t("直近のイベント", "Upcoming events")}</h2>
-            {dated.length > 0 && (
-              <ul className="cards">
-                {dated.slice(0, 4).map((e) => {
-                  const d = formatEventDay(e.date, lang);
-                  const { time, place } = getEventText(e, lang);
-                  return (
-                    <li key={e.id}>
-                      <a href={e.url} target="_blank" rel="noopener noreferrer">
-                        <small>{d.weekday}</small>
-                        <b>{d.day}</b>
-                        <strong>{e.name}</strong>
-                        <small>
-                          {time}
-                          <br />
-                          {place}
-                        </small>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <Link className="all" href="/community">
-              {t("イベントと参加方法を見る", "See events and how to join")}
-            </Link>
           </section>
 
           <section className="sec join">
