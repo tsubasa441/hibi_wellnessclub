@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickText, type Lang } from "@/lib/lang";
 import { getRouteStep } from "@/lib/mapRoute";
-import { formatEventDay, getEventText, getMonthDay, type SiteEvent } from "@/lib/siteEvents";
+import { formatEventDay, formatEventTime, getDayOfMonth, type SiteEvent } from "@/lib/siteEvents";
 import FukuokaMap from "./FukuokaMap";
 import MonthRoute from "./MonthRoute";
 
 const LAST_DAY = 31;
 
-export default function MonthLine({ events, lang }: { events: (SiteEvent & { date: string })[]; lang: Lang }) {
+type Props = { events: SiteEvent[]; isThisMonth: boolean; lang: Lang };
+
+export default function MonthLine({ events, isThisMonth, lang }: Props) {
   const t = pickText(lang);
   const section = useRef<HTMLElement>(null);
   const position = useRef(0);
@@ -18,7 +20,7 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
   const [mapFailed, setMapFailed] = useState(false);
   const handleMapError = useCallback(() => setMapFailed(true), []);
 
-  const days = events.map((e) => getMonthDay(e.date).day);
+  const days = events.map((e) => getDayOfMonth(e.date));
   const dayKey = days.join(",");
   const useMap = !mapFailed && events.some((e) => e.at);
 
@@ -55,14 +57,13 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
   const labels = events.map((e) => formatEventDay(e.date, lang));
   const { month } = labels[0];
   const event = events[current];
-  const text = event && getEventText(event, lang);
 
   return (
     <section ref={section} className="month" aria-label={t(`${month}の開催予定`, `Schedule for ${month}`)}>
       <div className="stage">
         {useMap ? (
           <FukuokaMap
-            venues={events.map((e) => e.at ?? null)}
+            venues={events.map((e) => e.at)}
             labels={labels.map((l) => l.day)}
             position={position}
             onError={handleMapError}
@@ -73,18 +74,14 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
         <div className="info">
           {event ? (
             <>
-              <div className="day">
-                {labels[current].day}
-              </div>
+              <div className="day">{labels[current].day}</div>
               <h3>{event.name}</h3>
               <p>
-                {labels[current].weekday}{text.time && `${t("　", " ")}${text.time}`}
-                {text.place && (
-                  <>
-                    <br />
-                    {text.place}
-                  </>
-                )}
+                {labels[current].weekday}
+                {t("　", " ")}
+                {formatEventTime(event, lang)}
+                <br />
+                {event.place}
               </p>
             </>
           ) : (
@@ -97,11 +94,11 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
               <p>
                 {t(
                   <>
-                    今月も福岡の街を舞台に、
+                    {isThisMonth ? "今月" : month}も福岡の街を舞台に、
                     <br />
                     たくさん体を動かしていきます。
                   </>,
-                  "This month too, the city of Fukuoka is our stage, and we will be moving a lot."
+                  `${isThisMonth ? "This month" : `In ${month}`} too, the city of Fukuoka is our stage, and we will be moving a lot.`
                 )}
               </p>
             </>

@@ -4,6 +4,7 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toJstDateTimeLocal, fromJstDateTimeLocal } from "@/lib/date";
 import { MAX_EVENT_OPTIONS } from "@/lib/eventValidation";
+import AddressField from "./AddressField";
 
 const inputClass = "w-full bg-base-50 border border-base-200 text-ink-700 placeholder-ink-200 font-dm text-sm px-4 py-2.5 rounded-xl focus:outline-none focus:border-ink-300 transition";
 const labelClass = "font-outfit text-xs text-sage-500 font-medium tracking-widest mb-1.5 block";
@@ -30,6 +31,7 @@ type EventRecord = {
   start_at: string;
   end_at: string;
   location: string;
+  address?: string | null;
   meeting_place: string | null;
   remarks: string | null;
   belongings: string | null;
@@ -70,6 +72,7 @@ export default function EventForm({
   const [startAt, setStartAt] = useState(initialEvent ? toJstDateTimeLocal(initialEvent.start_at) : "");
   const [endAt, setEndAt] = useState(initialEvent ? toJstDateTimeLocal(initialEvent.end_at) : "");
   const [location, setLocation] = useState(initialEvent?.location ?? "");
+  const [address, setAddress] = useState(initialEvent?.address ?? "");
   const [meetingPlace, setMeetingPlace] = useState(initialEvent?.meeting_place ?? "");
   const [remarks, setRemarks] = useState(initialEvent?.remarks ?? "");
   const [belongings, setBelongings] = useState(initialEvent?.belongings ?? "");
@@ -118,6 +121,7 @@ export default function EventForm({
       startAt: startAt ? fromJstDateTimeLocal(startAt) : "",
       endAt: endAt ? fromJstDateTimeLocal(endAt) : "",
       location,
+      address,
       meetingPlace,
       remarks,
       belongings,
@@ -227,6 +231,8 @@ export default function EventForm({
           maxLength={200}
         />
       </div>
+
+      <AddressField value={address} onChange={setAddress} inputClass={inputClass} labelClass={labelClass} />
 
       <div>
         <label className={labelClass}>集合場所</label>

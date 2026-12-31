@@ -6,7 +6,10 @@ const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   createServerClient: vi.fn(),
   isAdmin: vi.fn(),
+  resolveVenue: vi.fn(),
 }));
+
+vi.mock("@/lib/geocode", () => ({ resolveVenue: mocks.resolveVenue }));
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: mocks.createServerClient,
@@ -76,12 +79,24 @@ describe("POST /api/admin/events", () => {
     expect(res.status).toBe(400);
   });
 
+  it("住所の場所が分からないときは400で、イベントを作らない", async () => {
+    const { from } = createSupabaseMock();
+    mocks.getUser.mockResolvedValueOnce({ data: { user: { id: "admin-1" } } });
+    mocks.createServerClient.mockReturnValueOnce({ auth: { getUser: mocks.getUser }, from });
+    mocks.isAdmin.mockResolvedValueOnce(true);
+    mocks.resolveVenue.mockResolvedValueOnce({ error: "見つかりません" });
+
+    expect((await POST(makeRequest({ ...VALID_BODY, address: "x" }))).status).toBe(400);
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("正常な入力の場合はイベントを作成し200を返す", async () => {
     const { from } = createSupabaseMock();
     mocks.getUser.mockResolvedValueOnce({ data: { user: { id: "admin-1" } } });
     mocks.createServerClient.mockReturnValueOnce({ auth: { getUser: mocks.getUser }, from });
     mocks.isAdmin.mockResolvedValueOnce(true);
 
+    mocks.resolveVenue.mockResolvedValueOnce({ columns: { address: "大名1-5-5", map_lng: 130.39, map_lat: 33.58 } });
     const insertSpy = vi.fn();
     from.mockReturnValueOnce(
       chainable({ data: { id: "event-1", ...VALID_BODY }, error: null }, { insert: insertSpy })
@@ -93,7 +108,7 @@ describe("POST /api/admin/events", () => {
     expect(res.status).toBe(200);
     expect(json.event.id).toBe("event-1");
     expect(insertSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "朝ヨガ", event_type: "yoga", capacity: 20, price: 3000, status: "draft" })
+      expect.objectContaining({ title: "朝ヨガ", event_type: "yoga", capacity: 20, price: 3000, status: "draft", address: "大名1-5-5", map_lng: 130.39, map_lat: 33.58 })
     );
   });
 });

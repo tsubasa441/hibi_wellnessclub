@@ -137,6 +137,7 @@ src/
 │       ├── profile/nickname/route.ts      # ニックネーム変更（マイページから）
 │       ├── support/messages/route.ts      # お問い合わせの送信（保存→運営へメール通知）
 │       ├── admin/support/[userId]/messages/route.ts  # お問い合わせへの返信（管理者のみ。保存→ユーザーへメール通知）
+│       ├── admin/geocode/route.ts          # イベントの住所の場所の確認（管理者のみ）
 │       ├── admin/links/                    # リンク集 POST 追加 / [id] PATCH 更新・DELETE 削除（管理者のみ）
 │       └── admin/events/
 │           ├── route.ts                    # POST イベント作成
@@ -173,7 +174,8 @@ src/
 │   ├── googleForm.ts           # Google フォームのページから、回答用 URL・題名・開催日を読み取る（scripts/links.mjs から使用）
 │   ├── linkItems.ts            # リンク集の入力チェック（https のみ・フォームの編集用 URL の拒否・開催日）と日付の表示
 │   ├── mapRoute.ts             # トップの立体地図で、スクロール量を会場の順番に置き換える
-│   ├── siteEvents.ts           # HP のイベント一覧（link_items に、フォームから写した時刻・会場・料金を結び付ける）
+│   ├── siteEvents.ts           # トップの「次の開催」と月の日程（管理画面の公開中のイベントから作る）
+│   ├── geocode.ts              # 会場の住所から地図の位置を調べる（国土地理院の住所検索。番地まで一致したものだけ使う）
 │   ├── lang.ts / getLang.ts    # 公開ページの日本語／英語（Cookie hibi_lang の読み取りと、訳の出し分け）
 │   ├── email.ts                # メール送信（Resend）。予約確定・キャンセル・お問い合わせの通知（運営宛て・ユーザー宛て）・キャンセル待ちの空きのお知らせ。全メール共通の外枠 emailLayout（2026-10-27、アプリと同じテイスト：クリームの背景・ロゴ画像・角丸なしの白いカード・インク色の角丸 6px のボタン・最下部に濃い帯のフッター。日時は24時間表記）。ユーザーの入力・イベント名は HTML エスケープして差し込む
 │   ├── support.ts              # お問い合わせ本文の検証（1〜2000文字）とメッセージの型

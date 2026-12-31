@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { EventInput, validateEventInput } from "@/lib/eventValidation";
+import { resolveVenue } from "@/lib/geocode";
 
 function normalizeOptions(options: EventInput["options"]) {
   return (options ?? [])
@@ -33,6 +34,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
+  const venue = await resolveVenue(body.address);
+  if ("error" in venue) return NextResponse.json({ error: venue.error }, { status: 400 });
+
   const { data, error } = await supabase
     .from("events")
     .insert({
@@ -42,6 +46,7 @@ export async function POST(req: NextRequest) {
       start_at: body.startAt,
       end_at: body.endAt,
       location: body.location!.trim(),
+      ...venue.columns,
       meeting_place: body.meetingPlace?.trim() || null,
       remarks: body.remarks?.trim() || null,
       belongings: body.belongings?.trim() || null,

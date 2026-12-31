@@ -68,6 +68,8 @@
 | start_at | timestamptz | 開催日時 |
 | end_at | timestamptz | 終了日時 |
 | location | text | 開催場所 |
+| address | text | 会場の住所（任意、200文字以内。2026-12-31 追加、`040_event_map_position.sql`） |
+| map_lng / map_lat | double precision | 住所から調べた位置。トップの立体地図で使う。保存時に API が入れ、住所が無ければ null |
 | meeting_place | text | 集合場所（開催場所とは別の具体的な待ち合わせ情報。任意） |
 | remarks | text | 備考（説明文とは別の自由記述欄。任意） |
 | belongings | text | 持ち物設定（参加者が持参すべき物の自由記述欄。任意） |
@@ -217,6 +219,8 @@ RLS は有効で、ポリシーは設けない（読み書きは API が service
 
 RLS：SELECT は全員（表示中かつ期限内のもののみ）、管理者は全件。INSERT / UPDATE / DELETE は管理者のみ。
 
+Claude Code からの登録（`scripts/links.mjs`、手順は `.claude/skills/add-link/SKILL.md`）は、手元の `.env.links.local` の鍵を使い service_role で書く。同じ URL は更新になる。
+
 ### rate_limits
 
 API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` の `checkRateLimit()` から `check_rate_limit` RPC（service_role専用）経由でのみ読み書きされる。ユーザーやadmin画面から直接参照することはない。
@@ -255,6 +259,7 @@ API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` �
 | GET | `/api/cron/badges` | 月次バッジボーナス付与（Vercel Cron。GETのみexport、Vercel Cronの既定に合わせた実装） | 不要（Cron Secret） |
 | GET | `/api/cron/cleanup` | 古いデータの削除（毎日 3:00 JST。30日やり取りのないお問い合わせ・古い `rate_limits`・開催日を過ぎた `link_items`） | 不要（Cron Secret） |
 | POST | `/api/rank/notify` | ランクアップ通知の既読化 | 必要 |
+| POST | `/api/admin/geocode` | イベントの住所の場所の確認（国土地理院の住所検索） | 必要（管理者のみ） |
 | POST | `/api/admin/links` | リンク集のリンクの追加 | 必要（管理者のみ） |
 | PATCH / DELETE | `/api/admin/links/[id]` | リンク集のリンクの更新・削除 | 必要（管理者のみ） |
 | POST | `/api/admin/events` | イベント作成（`event_options` の作成を含む） | 必要（管理者のみ） |

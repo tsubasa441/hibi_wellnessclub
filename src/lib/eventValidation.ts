@@ -18,6 +18,7 @@ export type EventInput = {
   startAt?: string;
   endAt?: string;
   location?: string;
+  address?: string;
   meetingPlace?: string;
   remarks?: string;
   belongings?: string;
@@ -80,6 +81,9 @@ export function validateEventInput(body: EventInput): string | null {
   }
   if (!body.location || !body.location.trim() || body.location.trim().length > 200) {
     return "開催場所を1〜200文字で入力してください";
+  }
+  if (body.address && body.address.length > 200) {
+    return "住所は200文字以内で入力してください";
   }
   if (body.meetingPlace && body.meetingPlace.length > 200) {
     return "集合場所は200文字以内で入力してください";

@@ -75,7 +75,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
   const toWorld = ([lng, lat]: LngLat) =>
     new Vector3(((lng - data.origin.lng) * metersEast) / 100, 0, (-(lat - data.origin.lat) * 110940) / 100);
 
-  // 場所の分からない会場は、前後の会場の位置で止まる
+  // 場所の分からない会場の番では、どの会場も指さず全体像を見せる（getView）。道のりは分かる会場どうしをつなぐ
   const known = venues.map((v) => (v ? toWorld(v) : null));
   const firstKnown = known.find((v) => v) ?? new Vector3();
   const stops = known.reduce<Vector3[]>((list, v) => [...list, v ?? list.at(-1) ?? firstKnown], []);
@@ -232,6 +232,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
   let overview: View = { target: new Vector3(), distance: 100, heading: 0, pitch: 48 };
 
   function stopView(i: number): View {
+    if (!known[i]) return overview;
     return { target: stops[i], distance: VENUE_DISTANCE * (phone ? 1.75 : 1), heading: -28 + i * 24, pitch: 36 };
   }
 
@@ -274,6 +275,9 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     return best ?? overview;
   }
 
+  // 近いほうの回り方
+  const turnTo = (from: number, to: number) => ((((to - from) % 360) + 540) % 360) - 180;
+
   function getView(position: number): View {
     if (still) return overview;
     if (position < 1) {
@@ -293,24 +297,25 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     if (i === stops.length - 1) {
       const out = Math.min(1, position - stops.length);
       const distance = from.distance * Math.pow(overview.distance / from.distance, out);
-      const far = out && (distance - from.distance) / (overview.distance - from.distance);
-      const turn = ((((overview.heading - from.heading) % 360) + 540) % 360) - 180;
+      const gap = overview.distance - from.distance;
+      const far = gap ? (distance - from.distance) / gap : out;
       return {
         target: from.target.clone().lerp(overview.target, far),
         distance,
-        heading: from.heading + turn * out,
+        heading: from.heading + turnTo(from.heading, overview.heading) * out,
         pitch: MathUtils.lerp(from.pitch, overview.pitch, out),
       };
     }
     const to = stopView(i + 1);
     const u = position - 1 - i;
     const trip = from.target.distanceTo(to.target);
-    const lift = Math.max(0, trip * 1.15 - from.distance) * Math.sin(Math.PI * u);
+    const base = from.distance * Math.pow(to.distance / from.distance, u);
+    const lift = Math.max(0, trip * 1.15 - base) * Math.sin(Math.PI * u);
     return {
       target: from.target.clone().lerp(to.target, u),
-      distance: from.distance + lift,
-      heading: MathUtils.lerp(from.heading, to.heading, u),
-      pitch: from.pitch + Math.min(12, lift * 0.6),
+      distance: base + lift,
+      heading: from.heading + turnTo(from.heading, to.heading) * u,
+      pitch: MathUtils.lerp(from.pitch, to.pitch, u) + Math.min(12, lift * 0.6),
     };
   }
 
@@ -353,6 +358,11 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     // 1件目に着くまで（県の地図から降りる間）だけ、市内と県の表示を切り替える
     const descending = !still && position < 1;
     const out = still ? 1 : MathUtils.clamp(position - stops.length, 0, 1);
+    // いまの会場の場所が分かる度合い。分からない会場の番では、動く点と波紋を消す
+    const at = MathUtils.clamp(position - 1, 0, stops.length - 1);
+    const index = Math.floor(at);
+    const placed = MathUtils.lerp(Number(Boolean(known[index])), Number(Boolean(known[Math.ceil(at)])), at - index);
+    const shown = placed * (1 - out);
     const pitch = MathUtils.degToRad(view.pitch);
     const heading = MathUtils.degToRad(view.heading);
     camera.position.set(
@@ -382,7 +392,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     // スマホは上のメニューに日付が隠れないよう、ピンを低くする
     const size = pinSize(distance) / (phone ? 0.72 : 1);
     route.visible = !descending || distance < 200;
-    extraWidth.value = out * distance * 0.0016;
+    extraWidth.value = (1 - shown) * distance * 0.0016;
     pins.forEach(({ pin, pole, head }, i) => {
       const visited = still || position >= i + 0.95;
       pole.material = visited ? orange : waiting;
@@ -396,27 +406,25 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
       leg.line.geometry.setDrawRange(0, Math.round(done * 96) * 48);
     });
 
-    const at = Math.max(0, Math.min(stops.length - 1, position - 1));
-    const index = Math.floor(at);
     const leg = legs[index];
     if (leg && at > index) leg.curve.getPoint(at - index, runner.position);
     else runner.position.copy(stops[index]).setY(0.05);
-    runner.scale.setScalar(size * (1 - out));
-    runner.visible = out < 1 && position > 0.9;
+    runner.scale.setScalar(size * shown);
+    runner.visible = shown > 0 && position > 0.9;
     glow.position.copy(runner.position).setY(runner.position.y + 0.9);
-    glow.intensity = still ? 0 : smooth(position, 0.85, 1) * 9 * (1 - out);
+    glow.intensity = still ? 0 : smooth(position, 0.85, 1) * 9 * shown;
     const beat = (time / 2200) % 1;
-    ripple.visible = out < 1 && position > 0.9;
+    ripple.visible = shown > 0 && position > 0.9;
     ripple.position.copy(runner.position).setY(0.03);
     ripple.scale.setScalar((0.2 + beat * 1.5) * size);
-    rippleMaterial.opacity = (1 - beat) * 0.9 * (1 - out);
+    rippleMaterial.opacity = (1 - beat) * 0.9 * shown;
 
     beaconMaterial.opacity = descending ? smooth(distance, 60, 400) : 0;
     beacon.visible = beaconRing.visible = beaconMaterial.opacity > 0;
     beacon.scale.setScalar(distance);
     beaconRing.scale.setScalar(distance * (0.006 + (still ? 0 : beat) * 0.03));
 
-    placeLabels(position, distance, out > 0.6);
+    placeLabels(position, distance, out > 0.6 || (position >= 0.9 && placed < 0.3));
     renderer.render(scene, camera);
     if (!still) frame = requestAnimationFrame(render);
   }

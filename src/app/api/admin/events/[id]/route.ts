@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
 import { EventInput, validateEventInput } from "@/lib/eventValidation";
+import { resolveVenue, type VenueColumns } from "@/lib/geocode";
 import { notifyWaitlistIfSeatsOpen } from "@/lib/waitlist";
 import { cancelEventBookings } from "@/lib/eventCancellation";
 
@@ -39,6 +40,12 @@ export async function PATCH(
     return NextResponse.json({ error: validationError }, { status: 400 });
   }
 
+  const { data: current } = body.address?.trim()
+    ? await supabase.from("events").select("address, map_lng, map_lat").eq("id", id).single()
+    : { data: null };
+  const venue = await resolveVenue(body.address, current as VenueColumns | null);
+  if ("error" in venue) return NextResponse.json({ error: venue.error }, { status: 400 });
+
   const { data, error } = await supabase
     .from("events")
     .update({
@@ -48,6 +55,7 @@ export async function PATCH(
       start_at: body.startAt,
       end_at: body.endAt,
       location: body.location!.trim(),
+      ...venue.columns,
       meeting_place: body.meetingPlace?.trim() || null,
       remarks: body.remarks?.trim() || null,
       belongings: body.belongings?.trim() || null,

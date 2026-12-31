@@ -6,19 +6,16 @@ import Footer from "@/components/Footer";
 import HibiLogo from "@/components/site/HibiLogo";
 import CityFilm from "@/components/site/CityFilm";
 import MonthLine from "@/components/site/MonthLine";
-import { getUpcomingEvents } from "@/components/site/getUpcomingEvents";
-import { getTodayJst } from "@/lib/date";
+import { getSiteSchedule } from "@/components/site/getSiteSchedule";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
-import { formatEventDay, getEventText, getMonthEvents, type SiteEvent } from "@/lib/siteEvents";
+import { formatEventDay } from "@/lib/siteEvents";
 import AccountDeletedToast from "./AccountDeletedToast";
 
 // 検索や共有では日本語（layout.tsx の既定）を使い、英語を選んだ人のタブだけ英語にする
 export async function generateMetadata(): Promise<Metadata> {
   return (await getLang()) === "en" ? { title: "Hibi | Fitness community in Fukuoka" } : {};
 }
-
-const hasDate = (e: SiteEvent): e is SiteEvent & { date: string } => e.date !== null;
 
 export default async function HomePage({
   searchParams,
@@ -28,10 +25,7 @@ export default async function HomePage({
   const accountDeleted = (await searchParams).accountDeleted === "1";
   const lang = await getLang();
   const t = pickText(lang);
-  const upcoming = await getUpcomingEvents();
-  const monthEvents = getMonthEvents(upcoming, getTodayJst()).filter(hasDate);
-  const next = upcoming.find(hasDate);
-  const nextText = next && getEventText(next, lang);
+  const { next, month, isThisMonth } = await getSiteSchedule();
 
   return (
     <>
@@ -58,20 +52,20 @@ export default async function HomePage({
                   "We turn the whole city into a studio"
                 )}
               </h1>
-              {next && nextText && (
+              {next && (
                 <div className="side">
                   <span>
                     {t("次の開催　", "Next: ")}
-                    {formatEventDay(next.date, lang).full} {next.time?.split("〜")[0]}
+                    {formatEventDay(next.date, lang).full} {next.startTime}
                     <br />
-                    {next.name}　{nextText.place}
+                    {next.name}　{next.place}
                   </span>
                 </div>
               )}
             </div>
           </section>
 
-          {monthEvents.length > 0 && <MonthLine events={monthEvents} lang={lang} />}
+          {month.length > 0 && <MonthLine events={month} isThisMonth={isThisMonth} lang={lang} />}
 
           <section className="sec group" id="community">
             <div className="lockup">
@@ -104,8 +98,8 @@ export default async function HomePage({
                 <h3>{t("申し込み", "Sign up")}</h3>
                 <p>
                   {t(
-                    "行きたいイベントの「申し込む」から、フォームに記入してください。支払い方法もフォームでご案内しています。",
-                    "Choose an event above and fill in its form. The form also explains how to pay. Forms are in Japanese."
+                    "Community ページの「イベントご参加の方はこちら」から会員登録し、行きたいイベントを選んで予約してください。お支払いはクレジットカードか PayPay です。",
+                    "Go to “Join our events” on the Community page, create an account, then choose an event and book it. Pay by credit card or PayPay. The booking pages are in Japanese."
                   )}
                 </p>
               </div>
@@ -113,8 +107,8 @@ export default async function HomePage({
                 <h3>{t("持ち物", "What to bring")}</h3>
                 <p>
                   {t(
-                    "動きやすい服装と飲み物をお持ちください。ほかに必要なものは、各フォームに記載しています。",
-                    "Wear clothes you can move in and bring a drink. Anything else you need is listed in each form."
+                    "動きやすい服装と飲み物をお持ちください。ほかに必要なものは、各イベントのページに記載しています。",
+                    "Wear clothes you can move in and bring a drink. Anything else you need is listed on each event page."
                   )}
                 </p>
               </div>
