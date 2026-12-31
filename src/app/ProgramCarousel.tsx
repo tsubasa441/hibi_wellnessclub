@@ -45,8 +45,8 @@ const PROGRAMS: { type: string; name: string; label: string; description: string
     type: "agriculture",
     name: "Agriculture",
     label: "農業体験",
-    description: ["土に触れ、", "季節を感じながら、", "からだを動かす。", "自然の中で", "自分と向き合う時間。"],
-    descriptionEn: "Get your hands in the soil, feel the season, and take time for yourself in nature.",
+    description: ["土に触れ、", "季節を感じながら、", "からだを動かす。", "食のありがたみを感じる。"],
+    descriptionEn: "Get your hands in the soil, feel the season, and move your body. Come to appreciate the food we eat.",
   },
 ];
 
