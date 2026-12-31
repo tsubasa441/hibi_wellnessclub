@@ -121,7 +121,7 @@
 
 ## トップページ（`/`）
 
-2026-12-30、依頼者の指定で、リンク集から Hibi の HP に置き換えた（確認用サイトで確認中。本番には未反映）。公開ページは `/`・`/community`・`/shop` の3つで、共通の部品は `src/components/site/` に置く。
+2026-12-30、依頼者の指定で、リンク集から Hibi の HP に置き換えた（2027-01-01 に本番反映）。公開ページは `/`・`/community`・`/shop` の3つで、共通の部品は `src/components/site/` に置く。
 
 - **枠**：`SiteShell`（フォント Archivo・IBM Plex Sans JP と `site.css`）、`SiteHeader`（About・Shop・Community。About はトップの一番上へ移る（2026-12-31、依頼者の指定）。背景はどのページでも黒・文字は白。2026-12-31、依頼者の指定で、面に合わせて色を変える方式から変更。スマホのメニューボタンは右端）。フッターは共通の `Footer`。スクロールに連動する図などは Tailwind のクラスで書けないため、例外として `site.css` を使う。すべて `.site` の中だけに効かせ、ログイン後の画面には影響させない
 - **ロゴ**：`HibiLogo`（`hibi-logo.png` をなぞった SVG。色は `currentColor`）
