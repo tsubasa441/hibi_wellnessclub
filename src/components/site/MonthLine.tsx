@@ -137,9 +137,9 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
           ) : (
             <>
               <h2 className="intro">
-                {t(`${month}は、`, `${month}.`)}
+                {t(`${month}の`, month)}
                 <br />
-                {t(`${events.length}回集まる。`, events.length === 1 ? "One meetup." : `${events.length} meetups.`)}
+                {t("スケジュール", "schedule")}
               </h2>
               <p>
                 {t(
