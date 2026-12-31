@@ -363,6 +363,10 @@
   gap: 26px;
   bottom: 72px;
 }
+/* 「次の開催」が下に出ないときは、その分だけ見出しを上げる */
+.site .hero h1:last-child {
+  margin-bottom: 40px;
+}
 .site .side {
   width: 100%;
   justify-content: space-between;
