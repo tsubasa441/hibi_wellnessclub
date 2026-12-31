@@ -134,9 +134,6 @@ export default function ProgramCarousel({ lang }: { lang: Lang }) {
                 p.descriptionEn
               )}
             </p>
-            {lang === "ja" && (
-              <p lang="en" className="font-dm text-xs text-ink-300 leading-relaxed text-balance mt-2">{p.descriptionEn}</p>
-            )}
           </article>
         ))}
       </div>

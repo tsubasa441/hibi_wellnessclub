@@ -74,7 +74,6 @@ export default function Footer({ lang = "ja" }: { lang?: Lang }) {
           <Image src="/images/hibi-logo-white.png" alt="Hibi" width={540} height={236} className="h-6 w-auto" />
           <p className="font-dm text-xs text-white/80 tracking-[0.1em] mt-1">wellness club</p>
           <p className="font-zenkaku text-xs text-white/80 mt-3">{t("なんでもない日々が輝きだす", "Ordinary days begin to shine.")}</p>
-          {lang === "ja" && <p lang="en" className="font-dm text-[11px] text-white/60">Ordinary days begin to shine.</p>}
         </div>
 
         {contactLinks.length > 0 && (

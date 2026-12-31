@@ -56,12 +56,6 @@ export default async function CommunityPage() {
         <h2 className="font-zenkaku text-lg sm:text-2xl font-bold text-logo leading-snug tracking-wide">
           {t("なんでもない日々が輝きだす", "Ordinary days begin to shine")}
         </h2>
-        {/* 日本語表示では英訳を添える。英語表示では本文が英語になるため出さない */}
-        {lang === "ja" && (
-          <p lang="en" className="font-dm text-sm sm:text-base text-ink-400 tracking-wide mt-2">
-            Ordinary days begin to shine.
-          </p>
-        )}
         <p className="font-zenkaku text-sm sm:text-base text-ink-500 leading-loose mt-8">
           {t("からだを動かし、気の合う仲間と出会い、", "Move your body, meet people you click with,")}
           <br />
@@ -75,16 +69,6 @@ export default async function CommunityPage() {
             </>
           )}
         </p>
-        {lang === "ja" && (
-          <p lang="en" className="font-dm text-xs sm:text-sm text-ink-300 leading-relaxed mt-4">
-            Move your body, meet people you click with,
-            <br />
-            and find new color in every day.
-            <br />
-            A wellness community for grown-ups,
-            <br className="sm:hidden" /> beginning with movement.
-          </p>
-        )}
       </section>
 
       <section className="mx-auto max-w-5xl mt-16 sm:mt-24">
