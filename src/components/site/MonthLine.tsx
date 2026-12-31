@@ -143,8 +143,12 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
               </h2>
               <p>
                 {t(
-                  "仕事帰りの夜に、週末の朝に。福岡の街のどこかで、体を動かしています。",
-                  "On evenings after work and weekend mornings, we are moving somewhere in Fukuoka."
+                  <>
+                    今月も福岡の街を舞台に、
+                    <br />
+                    たくさん体を動かしていきます。
+                  </>,
+                  "This month too, the city of Fukuoka is our stage, and we will be moving a lot."
                 )}
               </p>
             </>
