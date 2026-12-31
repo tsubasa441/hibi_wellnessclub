@@ -1,0 +1,951 @@
+/* 公開ページ（/・/community・/shop）専用。ログイン後の画面に影響しないよう、すべて .site の中だけに効かせる。
+   スクロールに連動する図など Tailwind のクラスでは書けないものが多いため、例外として CSS で書く */
+.site {
+  --black: #0a0a0a;
+  --ink: #141414;
+  --grey: #5f5f5f;
+  --soft: #a8a8a8;
+  --line: #dedede;
+  --run: #ff7a3d;
+  --pad: clamp(20px,3.2vw,44px);
+}
+.site, .site * {
+  box-sizing: border-box;
+  margin: 0;
+}
+.site {
+  font-family: var(--font-archivo),var(--font-plex-jp),sans-serif;
+  color: var(--ink);
+  background: #fff;
+  line-height: 1.85;
+  font-size: 15px;
+}
+.site a {
+  color: inherit;
+}
+.site a:focus-visible,.site button:focus-visible {
+  outline: 3px solid var(--run);
+  outline-offset: 4px;
+}
+.site h1,.site h2,.site h3 {
+  font-weight: 500;
+  line-height: 1.3;
+}
+.site h1 span,.site h2 span {
+  display: inline-block;
+}
+.site h2 {
+  font-size: clamp(32px,4.6vw,62px);
+}
+.site .top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  height: 72px;
+  padding-inline: var(--pad);
+  background: var(--black);
+  color: #fff;
+}
+.site .name {
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  text-decoration: none;
+}
+.site nav {
+  display: flex;
+  gap: 36px;
+}
+.site nav a {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding-block: 4px;
+  border-bottom: 1px solid transparent;
+}
+.site nav a:hover,.site nav a[aria-current] {
+  border-color: currentColor;
+}
+.site .menu {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  margin-right: -11px;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.site .lang {
+  order: 1;
+  justify-self: end;
+  display: flex;
+  margin-right: -10px;
+}
+.site .lang button {
+  min-width: 40px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  color: var(--soft);
+  font: 600 12px var(--font-archivo),sans-serif;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.site .lang button:hover {
+  color: #fff;
+}
+.site .lang button[aria-pressed=true] {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.site .lang button+button {
+  background: linear-gradient(#555,#555) left center/1px 12px no-repeat;
+}
+.site .hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  background: var(--black);
+  color: #fff;
+  overflow: hidden;
+}
+.site .hero .in {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--pad) var(--pad);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+}
+.site h1 {
+  font-size: clamp(26px,2.9vw,42px);
+  line-height: 1.35;
+  margin-bottom: 22px;
+}
+.site .join {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.site .join .how {
+  margin-top: 48px;
+}
+.site .join p {
+  color: var(--grey);
+}
+.site .hero h1 {
+  margin-bottom: 0;
+}
+.site .btn {
+  display: inline-block;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 15px 28px;
+  border: 1px solid #fff;
+}
+.site .btn:hover {
+  background: var(--run);
+  border-color: var(--run);
+}
+.site .side {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.site .month {
+  background: var(--black);
+  color: #f5f5f5;
+  height: 520vh;
+}
+.site .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.site .stage svg {
+  position: absolute;
+  right: 0;
+  top: 72px;
+  width: 68%;
+  height: calc(100% - 72px);
+}
+.site .info {
+  position: absolute;
+  left: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(390px,34%);
+}
+.site .info .day {
+  font-size: clamp(64px,8.6vw,124px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--run);
+  font-variant-numeric: tabular-nums;
+}
+.site .info h3 {
+  font-size: clamp(21px,2.1vw,29px);
+  margin: 18px 0 8px;
+}
+.site .info p {
+  color: var(--soft);
+}
+.site .info .intro {
+  font-size: clamp(32px,4.2vw,58px);
+  color: #f5f5f5;
+  line-height: 1.3;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.site .base {
+  fill: none;
+  stroke: #3b3b3b;
+  stroke-width: 2;
+}
+.site .go {
+  fill: none;
+  stroke: var(--run);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.site .dot {
+  fill: var(--black);
+  stroke: #777;
+  stroke-width: 2;
+}
+.site .dot.on {
+  fill: #fff;
+  stroke: #fff;
+}
+.site .lbl {
+  fill: #8d8d8d;
+  font-size: 17px;
+  font-weight: 500;
+}
+.site .lbl.on {
+  fill: #fff;
+}
+.site .sec {
+  padding: 120px var(--pad);
+}
+.site .sec>p.lead {
+  color: var(--grey);
+  max-width: 36em;
+  margin: 18px 0 0;
+}
+.site .cards {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-top: 48px;
+  list-style: none;
+  padding: 0;
+}
+.site .cards a {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+  transition: background .2s,color .2s;
+}
+.site .cards a:hover {
+  background: var(--black);
+  color: #fff;
+}
+.site .cards b {
+  font-size: clamp(40px,4.2vw,60px);
+  font-weight: 500;
+  line-height: 1;
+  margin-block: auto;
+}
+.site .cards strong {
+  font-weight: 600;
+  line-height: 1.5;
+}
+.site .cards small {
+  font-size: 13px;
+  color: var(--grey);
+}
+.site .cards a:hover small {
+  color: #ccc;
+}
+.site .all {
+  display: inline-block;
+  margin-top: 32px;
+  font-weight: 600;
+  text-underline-offset: 6px;
+}
+.site .two {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 64px;
+}
+.site .shop {
+  border-bottom: 1px solid var(--line);
+  min-height: 60vh;
+}
+.site .shop p {
+  color: var(--grey);
+}
+.site .go2 {
+  align-self: center;
+}
+.site table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.site th,.site td {
+  text-align: left;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+}
+.site th {
+  width: 9em;
+  font-weight: 600;
+}
+.site .tbd {
+  color: #757575;
+}
+.site footer {
+  padding: 28px var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+}
+.site footer span:first-child {
+  margin-right: auto;
+}
+@media(max-width:820px){
+.site .top {
+  height: 60px;
+}
+.site nav {
+  gap: 28px;
+}
+.site .hero .in {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 26px;
+}
+.site .side {
+  width: 100%;
+  justify-content: space-between;
+}
+.site .stage svg {
+  width: 100%;
+  top: 60px;
+  height: 56%;
+}
+.site .info {
+  top: auto;
+  bottom: 36px;
+  transform: none;
+  width: auto;
+  right: var(--pad);
+  min-height: 31%;
+}
+.site .sec {
+  padding-block: 80px;
+}
+.site .cards {
+  grid-template-columns: 1fr 1fr;
+}
+.site .cards a {
+  min-height: 236px;
+  padding: 16px;
+}
+.site .cards b {
+  padding-block: 14px;
+}
+.site .two {
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+.site .lbl {
+  font-size: 22px;
+}
+}
+@media(max-width:639px){
+.site .top {
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+.site .name {
+  font-size: 23px;
+}
+.site .menu {
+  display: block;
+}
+.site .lang {
+  order: 0;
+  margin-right: 0;
+}
+.site nav {
+  display: none;
+  position: absolute;
+  inset: 60px 0 auto;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px var(--pad) 28px;
+  background: var(--black);
+  color: #fff;
+}
+.site .open nav {
+  display: flex;
+}
+.site .top.open {
+  background: var(--black);
+  color: #fff;
+}
+.site nav a {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  padding-block: 12px;
+  border-bottom: 1px solid #333;
+}
+.site nav a[aria-current] {
+  border-color: #333;
+  color: var(--run);
+}
+}
+@media(prefers-reduced-motion:reduce){
+.site .month {
+  height: auto;
+}
+.site .stage {
+  position: relative;
+}}
+/* ここから追加分: 下層ページ */
+.site [hidden] {
+  display: none!important;
+}
+.site .go2 .all {
+  margin-top: 14px;
+}
+.site .shophero {
+  background: var(--black);
+  color: #f5f5f5;
+  min-height: 78svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 28px;
+}
+.site .shophero h1 {
+  font-size: clamp(100px,27vw,400px);
+  line-height: .85;
+  letter-spacing: -.05em;
+  font-weight: 600;
+  margin: 0;
+}
+.site .shophero p {
+  color: var(--soft);
+  font-size: 17px;
+}
+/* Hibi のページ: 色と書体は Hibi/docs/frontdesign.md に合わせる */
+.site .hb {
+  --logo: #2D1F17;
+  --cream: #FAFAEC;
+  --ink: #2C3531;
+  --sage: #6A7E70;
+  --run: #2F6A51;
+  --line: #DCDFDD;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-dm),var(--font-zenkaku),sans-serif;
+  font-size: 16px;
+}
+.site .hb h1,.site .hb h2,.site .hb h3 {
+  color: var(--logo);
+  font-weight: 700;
+  margin: 0;
+}
+.site .hb .w {
+  max-width: 1120px;
+  margin: auto;
+  padding: clamp(48px,7vw,88px) max(16px,3vw);
+}
+.site .hb .bebas {
+  font-family: var(--font-bebas),sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: .01em;
+}
+.site .hb h2.bebas {
+  font-size: clamp(44px,6vw,68px);
+}
+.site .hb .mast {
+  text-align: center;
+  padding: 32px 16px 24px;
+}
+.site .mast img {
+  height: 52px;
+  width: auto;
+  display: block;
+  margin: auto;
+}
+.site .mast p {
+  letter-spacing: .1em;
+  font-size: 14px;
+}
+.site .film {
+  position: relative;
+  max-width: 1280px;
+  margin: auto;
+  width: calc(100% - 32px);
+  height: clamp(400px,58svh,600px);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2D1F17;
+  color: #fff;
+}
+.site .film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.site .film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0006;
+}
+.site .film .on {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+.site .film .on h2 {
+  color: #fff;
+  font-size: clamp(44px,8vw,104px);
+}
+.site .film .on p {
+  font-size: 17px;
+  margin: 8px 0 28px;
+}
+.site .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+.site .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 30px;
+  border-radius: 999px;
+  background: var(--sage);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.site .pill:hover {
+  background: #2F6A51;
+}
+.site .pill.wh {
+  background: #fff;
+  color: #1C221F;
+}
+.site .pill.wh:hover {
+  background: #DCDFDD;
+}
+.site .pill.ol {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+.site .pill.ol:hover {
+  background: #fff3;
+}
+.site .say {
+  text-align: center;
+}
+.site .say h1 {
+  font-size: clamp(25px,3.6vw,40px);
+  margin-bottom: 18px;
+}
+.site .say p {
+  line-height: 2.1;
+}
+.site .say p span {
+  display: inline-block;
+}
+.site .prog {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--logo);
+}
+.site .prog li {
+  display: grid;
+  grid-template-columns: minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #C7C7B4;
+  padding: 14px 0;
+}
+.site .prog b {
+  font-size: clamp(42px,6.4vw,80px);
+  color: var(--logo);
+}
+.site .prog span:last-child {
+  text-align: right;
+}
+.site .evs {
+  background: #fff;
+}
+.site .ev {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 0;
+}
+.site .ev li {
+  display: grid;
+  grid-template-columns: 130px minmax(0,1fr) 170px auto;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+.site .ev time {
+  font-size: 46px;
+  color: var(--logo);
+}
+.site .ev time small {
+  font: 700 14px var(--font-zenkaku),sans-serif;
+  margin-left: 6px;
+}
+.site .ev h3 {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.site .ev p,.site .ev small {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #5A615E;
+}
+.site .ev strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.site .ev strong+small {
+  display: block;
+}
+.site .how {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 36px 56px;
+  margin-top: 28px;
+}
+.site .how h3 {
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+.site .my {
+  background: var(--sage);
+  color: #fff;
+}
+.site .my .w {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+}
+.site .hb .my h2 {
+  color: #fff;
+  font-size: clamp(27px,3.6vw,40px);
+  margin-bottom: 8px;
+}
+.site .hf {
+  background: #1C221F;
+  color: #fff;
+}
+.site .hf .w {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 48px;
+  padding-block: 44px;
+}
+.site .hf .w>div:first-child {
+  margin-right: auto;
+}
+.site .hf img {
+  height: 30px;
+  width: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+.site .hf a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.site .hf a:hover {
+  text-decoration: underline;
+}
+@media(max-width:820px){
+.site .ev li {
+  grid-template-columns: 92px minmax(0,1fr) auto;
+  gap: 4px 14px;
+}
+.site .ev time {
+  font-size: 36px;
+}
+.site .ev .pr {
+  grid-column: 2;
+}
+.site .ev .pill {
+  grid-column: 3;
+  grid-row: 1/3;
+  padding: 8px 20px;
+}}
+@media(max-width:560px){
+.site .prog li {
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 0 12px;
+}
+.site .prog b {
+  grid-row: 1/3;
+}
+.site .prog span {
+  text-align: right;
+  font-size: 14px;
+}
+.site .ev li {
+  grid-template-columns: 84px minmax(0,1fr);
+}
+.site .ev .pill {
+  grid-column: 2;
+  grid-row: auto;
+  justify-self: start;
+  margin-top: 8px;
+}
+.site .how {
+  grid-template-columns: minmax(0,1fr);
+}}
+/* ロゴは本来のHibiのロゴ（images/hibi-logo.svg）。メニューとフッターは白 */
+.site .logo {
+  display: block;
+  aspect-ratio: 532/228;
+  height: auto;
+}
+.site .name {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+}
+.site .name .logo {
+  height: 26px;
+}
+.site .mast .logo {
+  height: 52px;
+  margin: auto;
+  color: #2D1F17;
+}
+.site .hf .logo {
+  height: 30px;
+  margin-bottom: 8px;
+}
+.site .page {
+  padding-top: 72px;
+}
+@media (max-width: 820px) {
+.site .page {
+  padding-top: 60px;
+}
+}
+.site .hb .program {
+  padding-top: 0;
+}
+.site .hb h2.sub {
+  font-size: clamp(27px, 3.6vw, 40px);
+}
+/* トップの大きな文字。黒い面に白い文字を置いて乗算で重ね、文字の中にだけ街の映像を見せる */
+.site .hero {
+  isolation: isolate;
+}
+.site .hero video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(1.35) saturate(1.15);
+}
+/* 映像の暗い場面で文字が欠けないように明るくする */
+.site .hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #ffffff4d;
+}
+/* 乗算で真っ黒になった背景を、下に続く面と同じ黒に戻す */
+.site .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--black);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+.site .hero .in {
+  z-index: 3;
+}
+/* 左下の見出しと重ならないよう、下の余白を引いた高さに収める */
+.site .mark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 72px 0 118px;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-family: var(--font-bebas),sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: min(20vw,(max(100svh,560px) - 200px)/1.72);
+  line-height: .86;
+  white-space: nowrap;
+  color: #fff;
+  background: #000;
+  mix-blend-mode: multiply;
+}
+.site .mark .sp {
+  display: none;
+}
+.site .mark .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.site .mark .word>span {
+  display: inline-block;
+  animation: site-rise .9s cubic-bezier(.16,1,.3,1) both;
+}
+.site .mark .word:nth-of-type(1)>span {
+  animation-delay: .2s;
+}
+.site .mark .word:nth-of-type(2)>span {
+  animation-delay: .5s;
+}
+.site .mark .word:nth-of-type(3)>span {
+  animation-delay: .8s;
+}
+.site .mark .word:nth-of-type(4)>span {
+  animation-delay: 1.1s;
+}
+.site .mark .word:nth-of-type(5)>span {
+  animation-delay: 1.4s;
+}
+@keyframes site-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@media(max-width:820px){
+.site .mark {
+  padding: 60px 0 170px;
+  font-size: min(31vw,(max(100svh,560px) - 250px)/2.58);
+}
+.site .mark .sp {
+  display: inline;
+}
+.site .mark .pc {
+  display: none;
+}
+}
+@media(prefers-reduced-motion:reduce){
+.site .mark .word>span {
+  animation: none;
+}
+}
+/* Hibi の紹介。以前のトップと同じロゴと「wellness club」の組み合わせを冒頭に置く */
+.site .group {
+  text-align: center;
+}
+.site .lockup {
+  width: 120px;
+  margin-inline: auto;
+  color: #2D1F17;
+}
+.site .lockup .logo {
+  width: 100%;
+}
+.site .lockup p {
+  font-family: var(--font-dm),sans-serif;
+  font-size: 13px;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.site .group>p {
+  max-width: 40em;
+  margin: 48px auto 0;
+  font-size: 16px;
+  line-height: 1.9;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+/* 狭い画面で、この1文だけで行の長さをそろえて折り返す */
+.site .group>p span {
+  display: block;
+  text-wrap: balance;
+}
+.site .group>p+p {
+  margin-top: 28px;
+}
+.site .events {
+  border-top: 1px solid var(--line);
+}
+@media(max-width:820px){
+.site .lockup {
+  width: 104px;
+}
+.site .group>p {
+  font-size: 15px;
+}
+}

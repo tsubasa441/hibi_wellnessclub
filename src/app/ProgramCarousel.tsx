@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import EventTypeIcon from "@/components/EventTypeIcon";
+import { pickText, type Lang } from "@/lib/lang";
 
 // description は改行してよい位置で区切った文節の配列（日本語が単語の途中で折り返されないように）
 const PROGRAMS: { type: string; name: string; label: string; description: string[]; descriptionEn: string }[] = [
@@ -46,7 +47,8 @@ const AUTO_ADVANCE_MS = 4500;
 // 指・矢印で操作したあと、自動送りを再開するまでの時間
 const RESUME_AFTER_MS = 8000;
 
-export default function ProgramCarousel() {
+export default function ProgramCarousel({ lang }: { lang: Lang }) {
+  const t = pickText(lang);
   const trackRef = useRef<HTMLDivElement>(null);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [index, setIndex] = useState(0);
@@ -123,13 +125,18 @@ export default function ProgramCarousel() {
           >
             <EventTypeIcon type={p.type} size="lg" />
             <h3 className="font-bebas text-3xl text-logo tracking-[0.04em] mt-4">{p.name}</h3>
-            <p className="font-outfit text-xs text-ink-300 mt-0.5">{p.label}</p>
+            {lang === "ja" && <p className="font-outfit text-xs text-ink-300 mt-0.5">{p.label}</p>}
             <p className="font-zenkaku text-sm sm:text-base text-ink-500 leading-relaxed mt-3">
-              {p.description.map((phrase) => (
-                <span key={phrase} className="inline-block">{phrase}</span>
-              ))}
+              {t(
+                p.description.map((phrase) => (
+                  <span key={phrase} className="inline-block">{phrase}</span>
+                )),
+                p.descriptionEn
+              )}
             </p>
-            <p lang="en" className="font-dm text-xs text-ink-300 leading-relaxed text-balance mt-2">{p.descriptionEn}</p>
+            {lang === "ja" && (
+              <p lang="en" className="font-dm text-xs text-ink-300 leading-relaxed text-balance mt-2">{p.descriptionEn}</p>
+            )}
           </article>
         ))}
       </div>
@@ -138,7 +145,7 @@ export default function ProgramCarousel() {
         <button
           type="button"
           onClick={() => go(-1)}
-          aria-label="前のプログラム"
+          aria-label={t("前のプログラム", "Previous program")}
           className="hidden sm:flex w-9 h-9 rounded-full border border-base-200 bg-white text-ink-700 items-center justify-center hover:bg-base-100 transition"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -154,7 +161,7 @@ export default function ProgramCarousel() {
                 pauseForAWhile();
                 scrollToIndex(i);
               }}
-              aria-label={`${p.label}を表示`}
+              aria-label={t(`${p.label}を表示`, `Show ${p.name}`)}
               aria-current={i === index}
               className={`h-1.5 rounded-full transition-all ${i === index ? "w-6 bg-ink-700" : "w-1.5 bg-ink-200"}`}
             />
@@ -163,7 +170,7 @@ export default function ProgramCarousel() {
         <button
           type="button"
           onClick={() => go(1)}
-          aria-label="次のプログラム"
+          aria-label={t("次のプログラム", "Next program")}
           className="hidden sm:flex w-9 h-9 rounded-full border border-base-200 bg-white text-ink-700 items-center justify-center hover:bg-base-100 transition"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">

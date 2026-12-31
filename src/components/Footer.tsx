@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { pickText, type Lang } from "@/lib/lang";
 
 const iconProps = {
   width: 16,
@@ -55,23 +56,25 @@ const CONTACT_LINKS: { name: string; value: string; href: string; external: bool
   },
 ];
 
-const LEGAL_LINKS: { label: string; href: string }[] = [
-  { label: "利用規約", href: "/legal/terms" },
-  { label: "プライバシーポリシー", href: "/legal/privacy" },
-  { label: "特定商取引法に基づく表記", href: "/legal/tokushoho" },
+// 法定ページは日本語のみのため、英語表示ではその旨を添える
+const LEGAL_LINKS: { label: string; labelEn: string; href: string }[] = [
+  { label: "利用規約", labelEn: "Terms (Japanese)", href: "/legal/terms" },
+  { label: "プライバシーポリシー", labelEn: "Privacy Policy (Japanese)", href: "/legal/privacy" },
+  { label: "特定商取引法に基づく表記", labelEn: "Legal Notice (Japanese)", href: "/legal/tokushoho" },
 ];
 
-export default function Footer() {
+export default function Footer({ lang = "ja" }: { lang?: Lang }) {
+  const t = pickText(lang);
   const contactLinks = CONTACT_LINKS.filter((c) => c.href);
 
   return (
-    <footer className="w-full bg-ink-700 text-white">
+    <footer lang={lang} className="w-full bg-ink-700 text-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-7 grid gap-6 sm:grid-cols-2">
         <div>
           <Image src="/images/hibi-logo-white.png" alt="Hibi" width={540} height={236} className="h-6 w-auto" />
           <p className="font-dm text-xs text-white/80 tracking-[0.1em] mt-1">wellness club</p>
-          <p className="font-zenkaku text-xs text-white/80 mt-3">なんでもない日々が輝きだす</p>
-          <p lang="en" className="font-dm text-[11px] text-white/60">Ordinary days begin to shine.</p>
+          <p className="font-zenkaku text-xs text-white/80 mt-3">{t("なんでもない日々が輝きだす", "Ordinary days begin to shine.")}</p>
+          {lang === "ja" && <p lang="en" className="font-dm text-[11px] text-white/60">Ordinary days begin to shine.</p>}
         </div>
 
         {contactLinks.length > 0 && (
@@ -102,7 +105,7 @@ export default function Footer() {
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {LEGAL_LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="font-outfit text-[11px] text-white/80 hover:text-white transition">
-                {l.label}
+                {t(l.label, l.labelEn)}
               </Link>
             ))}
           </div>

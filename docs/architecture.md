@@ -57,10 +57,12 @@ src/
 │   ├── icon.png                # favicon（ロゴの H を白、背景 ink-700。512px）
 │   ├── apple-icon.png          # ホーム画面に追加したときのアイコン（180px）
 │   ├── opengraph-image.jpg     # リンクを共有したときの画像（1200×630。トップの写真・ロゴ・コピー）
-│   ├── page.tsx                # トップページ（/）。リンク集（Google フォーム等へのリンク一覧）。ログインへの入口は置かない
-│   ├── HeroBackground.tsx      # トップページ背景の写真/動画クロスフェード切替（Client Component。2026-12-26 から未使用）
+│   ├── page.tsx                # トップページ（/）。Hibi の HP（2026-12-30 にリンク集から置き換え）
+│   ├── community/              # Community（/community。2026-12-30 に 12/26 までのトップの形に戻した）
+│   ├── shop/page.tsx           # Shop（/shop。準備中）
+│   ├── HeroBackground.tsx      # /community の背景の写真/動画クロスフェード切替（Client Component）
 │   ├── AccountDeletedToast.tsx # 退会直後のトップに一度だけ出すお知らせ（Toast を約4秒表示し、URL の ?accountDeleted=1 を消す。Client Component）
-│   ├── ProgramCarousel.tsx     # トップページの Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component。2026-12-26 から未使用）
+│   ├── ProgramCarousel.tsx     # /community の Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component）
 │   ├── login/
 │   │   ├── page.tsx            # 認証チェック（認証済みなら /home へリダイレクト）
 │   │   └── LoginForm.tsx       # ログイン・新規登録フォーム（タブ切り替え・紹介コード対応）
@@ -142,6 +144,7 @@ src/
 │               ├── route.ts                # PATCH 更新 / DELETE 削除（これからのイベントは中止・全額返金のうえ削除）
 │               └── participants/export/route.ts  # GET 参加者CSVエクスポート
 ├── components/
+│   ├── site/                   # 公開ページ（/・/community・/shop）専用の部品と site.css
 │   ├── LoadingScreen.tsx       # 全画面の読み込み画面（NavigationLoading から使う）
 │   ├── NavigationLoading.tsx   # 切り替えに0.6秒以上かかるときだけ LoadingScreen を出す（ルートレイアウトに設置。loading.tsx は使わない）
 │   ├── AppFooter.tsx           # ログイン後の画面（ホーム・イベント一覧・インパクト・マイページ）の最下部のフッター（ロゴ・よくあるご質問・法定ページへのリンク）
@@ -167,7 +170,10 @@ src/
 │   ├── refunds.ts              # Square / PayPay の全額返金（イベント中止用）
 │   ├── authStyles.ts           # 認証系画面（ログイン・登録完了・パスワード再設定）共通の入力欄・ラベル・ボタン・見出しのクラス
 │   ├── date.ts                 # JST基準の日付・時刻ヘルパー（サーバーの実行タイムゾーンに依存しないための共通処理）
+│   ├── googleForm.ts           # Google フォームのページから、回答用 URL・題名・開催日を読み取る（scripts/links.mjs から使用）
 │   ├── linkItems.ts            # リンク集の入力チェック（https のみ・フォームの編集用 URL の拒否・開催日）と日付の表示
+│   ├── siteEvents.ts           # HP のイベント一覧（link_items に、フォームから写した時刻・会場・料金を結び付ける）
+│   ├── lang.ts / getLang.ts    # 公開ページの日本語／英語（Cookie hibi_lang の読み取りと、訳の出し分け）
 │   ├── email.ts                # メール送信（Resend）。予約確定・キャンセル・お問い合わせの通知（運営宛て・ユーザー宛て）・キャンセル待ちの空きのお知らせ。全メール共通の外枠 emailLayout（2026-10-27、アプリと同じテイスト：クリームの背景・ロゴ画像・角丸なしの白いカード・インク色の角丸 6px のボタン・最下部に濃い帯のフッター。日時は24時間表記）。ユーザーの入力・イベント名は HTML エスケープして差し込む
 │   ├── support.ts              # お問い合わせ本文の検証（1〜2000文字）とメッセージの型
 │   ├── encrypt.ts              # 名前の暗号化・復号
@@ -190,7 +196,8 @@ sentry.server.config.ts         # Sentry初期化設定（Node.jsランタイム
 sentry.edge.config.ts           # Sentry初期化設定（Edgeランタイム）
 public/
 └── videos/
-    └── hibi-top.mp4            # 旧トップページの背景動画（2026-12-26 から未使用）
+    ├── hibi-hero.mp4           # トップの文字の中に流す動画（hibi-top.mp4 の明るい場面だけ）
+    └── hibi-top.mp4            # /community の背景動画
 docs/                           # ドキュメント一式
 ```
 
