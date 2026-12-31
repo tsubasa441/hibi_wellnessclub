@@ -62,7 +62,7 @@ src/
 │   ├── shop/page.tsx           # Shop（/shop。準備中）
 │   ├── HeroBackground.tsx      # /community の背景の写真/動画クロスフェード切替（Client Component）
 │   ├── AccountDeletedToast.tsx # 退会直後のトップに一度だけ出すお知らせ（Toast を約4秒表示し、URL の ?accountDeleted=1 を消す。Client Component）
-│   ├── ProgramCarousel.tsx     # /community の Program（5クラスのカードのスライド。自動送り・スワイプ・矢印。Client Component）
+│   ├── ProgramCarousel.tsx     # /community の Program（6つのカードのスライド。自動送り・スワイプ・矢印。Client Component）
 │   ├── login/
 │   │   ├── page.tsx            # 認証チェック（認証済みなら /home へリダイレクト）
 │   │   └── LoginForm.tsx       # ログイン・新規登録フォーム（タブ切り替え・紹介コード対応）
