@@ -38,7 +38,7 @@ export default function MonthLine({ events, lang }: { events: (SiteEvent & { dat
       setCurrent(step.current);
       // 線で表すときの日付。会場の間の割合を、日付の間隔に置き換える
       const i = Math.floor(step.position);
-      const from = i ? stops[i - 1] : 1;
+      const from = i ? stops[Math.min(i, stops.length) - 1] : 1;
       setDay(from + ((stops[i] ?? from) - from) * (step.position - i));
     }
 

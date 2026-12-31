@@ -25,7 +25,7 @@ type Options = {
   labels: (HTMLElement | null)[];
   venues: (LngLat | null)[];
   data: MapData;
-  // 動きを減らす設定のとき。全会場が入る位置で止める
+  // 動きを減らす設定のとき。最初から全会場の全体像で止める
   still: boolean;
   getPosition: () => number;
 };
@@ -174,6 +174,16 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
   const orange = new MeshBasicMaterial({ color: ORANGE });
   const white = new MeshBasicMaterial({ color: 0xffffff });
   const waiting = new MeshBasicMaterial({ color: 0x9a9a9a });
+  // 引いた全体像でも道のりが見えるよう、線を太らせる
+  const extraWidth = { value: 0 };
+  const lineMaterial = new MeshBasicMaterial({ color: ORANGE });
+  lineMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.extraWidth = extraWidth;
+    shader.vertexShader = `uniform float extraWidth;\n${shader.vertexShader}`.replace(
+      "#include <begin_vertex>",
+      "vec3 transformed = position + normal * extraWidth;"
+    );
+  };
   const poleGeometry = new CylinderGeometry(0.022, 0.022, PIN_HEIGHT, 8).translate(0, PIN_HEIGHT / 2, 0);
   const headGeometry = new SphereGeometry(0.1, 20, 14).translate(0, PIN_HEIGHT, 0);
   const pins = stops.map((p, i) => {
@@ -193,7 +203,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     if (trip < 0.05) return null;
     const middle = from.clone().add(to).multiplyScalar(0.5).setY(Math.max(0.9, trip * 0.42));
     const curve = new QuadraticBezierCurve3(from.clone().setY(0.03), middle, to.clone().setY(0.03));
-    const line = new Mesh(new TubeGeometry(curve, 96, 0.035, 8), orange);
+    const line = new Mesh(new TubeGeometry(curve, 96, 0.035, 8), lineMaterial);
     route.add(line);
     return { curve, line };
   });
@@ -219,17 +229,53 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
   let width = 1;
   let height = 1;
   let phone = false;
+  let overview: View = { target: new Vector3(), distance: 100, heading: 0, pitch: 48 };
 
   function stopView(i: number): View {
     return { target: stops[i], distance: VENUE_DISTANCE * (phone ? 1.75 : 1), heading: -28 + i * 24, pitch: 36 };
   }
 
-  function getView(position: number): View {
-    if (still) {
-      const center = stops.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(stops.length);
-      const reach = Math.max(6, ...stops.map((p) => p.distanceTo(center)));
-      return { target: center, distance: reach * (phone ? 4.6 : 3), heading: 0, pitch: 48 };
+  const pinSize = (distance: number) => Math.max(1, Math.pow(distance / VENUE_DISTANCE, 0.75)) * (phone ? 0.72 : 1);
+
+  // すべてのピンが、文字とメニューを避けた範囲に収まる一番近い視点を探す
+  function findOverview(): View {
+    const pitch = phone ? 56 : 48;
+    const [left, right, top, bottom] = phone ? [0.09, 0.91, 0.2, 0.56] : [0.36, 0.95, 0.2, 0.9];
+    const [shiftX, shiftY] = phone ? [0, -0.13] : [0.17, 0];
+    const tan = Math.tan(MathUtils.degToRad(camera.fov / 2));
+    const [cosP, sinP] = [Math.cos(MathUtils.degToRad(pitch)), Math.sin(MathUtils.degToRad(pitch))];
+    const venuesOnly = stops.filter((_, i) => known[i]);
+    let best: View | null = null;
+    for (const heading of phone ? [0, -20, 20, -35, 35, -50, 50] : [0, -12, 12]) {
+      const [cosH, sinH] = [Math.cos(MathUtils.degToRad(heading)), Math.sin(MathUtils.degToRad(heading))];
+      const across = venuesOnly.map((p) => p.x * cosH - p.z * sinH);
+      const along = venuesOnly.map((p) => p.x * sinH + p.z * cosH);
+      const [a0, a1] = [Math.min(...across), Math.max(...across)];
+      const [b0, b1] = [Math.min(...along), Math.max(...along)];
+      for (let distance = 14; distance < 400 && (!best || distance < best.distance); distance *= 1.03) {
+        const pin = PIN_HEIGHT * pinSize(distance);
+        // 画面の範囲の中央に来るよう、見る位置をずらす
+        const a = (a0 + a1) / 2 - ((left + right) / 2 - 0.5 - shiftX) * 2 * distance * tan * camera.aspect;
+        const b = (b0 + b1) / 2 - (((top + bottom) / 2 - 0.5 - shiftY) * 2 * distance * tan + (pin * cosP) / 2) / sinP;
+        const fits = venuesOnly.every((_, i) =>
+          [0, pin].every((y) => {
+            const [u, v] = [across[i] - a, along[i] - b];
+            const depth = distance - v * cosP - y * sinP;
+            const x = 0.5 + shiftX + u / (depth * tan * camera.aspect) / 2;
+            const z = 0.5 + shiftY + (v * sinP - y * cosP) / (depth * tan) / 2;
+            return depth > 0 && x > left && x < right && z > top && z < bottom;
+          })
+        );
+        if (!fits) continue;
+        best = { target: new Vector3(a * cosH + b * sinH, 0, -a * sinH + b * cosH), distance, heading, pitch };
+        break;
+      }
     }
+    return best ?? overview;
+  }
+
+  function getView(position: number): View {
+    if (still) return overview;
     if (position < 1) {
       const to = stopView(0);
       const from = OVERVIEW_DISTANCE * (phone ? 1.5 : 1);
@@ -244,7 +290,18 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     }
     const i = Math.min(stops.length - 1, Math.floor(position) - 1);
     const from = stopView(i);
-    if (i === stops.length - 1) return from;
+    if (i === stops.length - 1) {
+      const out = Math.min(1, position - stops.length);
+      const distance = from.distance * Math.pow(overview.distance / from.distance, out);
+      const far = out && (distance - from.distance) / (overview.distance - from.distance);
+      const turn = ((((overview.heading - from.heading) % 360) + 540) % 360) - 180;
+      return {
+        target: from.target.clone().lerp(overview.target, far),
+        distance,
+        heading: from.heading + turn * out,
+        pitch: MathUtils.lerp(from.pitch, overview.pitch, out),
+      };
+    }
     const to = stopView(i + 1);
     const u = position - 1 - i;
     const trip = from.target.distanceTo(to.target);
@@ -257,10 +314,10 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     };
   }
 
-  function placeLabels(position: number, distance: number) {
+  function placeLabels(position: number, distance: number, whole: boolean) {
     const placed: { x: number; y: number }[] = [];
-    const reached = still ? -1 : Math.round(position) - 1;
-    // いまの会場、近い順に置き、先に置いた文字と重なるものは出さない
+    const reached = whole ? -1 : Math.round(position) - 1;
+    // いまの会場、近い順に置き、先に置いた文字と重なるものは出さない。全体像では上に積んですべて出す
     const order = stops.map((_, i) => i).sort((a, b) => Math.abs(a - reached) - Math.abs(b - reached) || b - a);
     const point = new Vector3();
     for (const i of order) {
@@ -270,10 +327,11 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
       const depth = point.distanceTo(camera.position);
       point.project(camera);
       const x = (point.x * 0.5 + 0.5) * width;
-      const y = (-point.y * 0.5 + 0.5) * height;
+      let y = (-point.y * 0.5 + 0.5) * height;
+      if (whole) while (placed.some((p) => Math.abs(p.x - x) < 66 && Math.abs(p.y - y) < 27)) y -= 3;
       const inside = point.z < 1 && x > 20 && x < width - 20 && y > 70 && y < height - 20;
-      const free = placed.every((p) => Math.abs(p.x - x) > 74 || Math.abs(p.y - y) > 34);
-      const show = Boolean(known[i]) && inside && free && distance < 160 && depth < distance * 3.2;
+      const free = whole || placed.every((p) => Math.abs(p.x - x) > 74 || Math.abs(p.y - y) > 34);
+      const show = Boolean(known[i]) && inside && free && (whole || distance < 160) && depth < distance * 3.2;
       label.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       label.style.opacity = show ? "1" : "0";
       label.classList.toggle("on", i === reached);
@@ -292,6 +350,9 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
 
     const view = getView(position);
     const { distance } = view;
+    // 1件目に着くまで（県の地図から降りる間）だけ、市内と県の表示を切り替える
+    const descending = !still && position < 1;
+    const out = still ? 1 : MathUtils.clamp(position - stops.length, 0, 1);
     const pitch = MathUtils.degToRad(view.pitch);
     const heading = MathUtils.degToRad(view.heading);
     camera.position.set(
@@ -307,25 +368,26 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     fog.near = distance * 1.5;
     fog.far = distance * 6;
 
-    const cityOpacity = 1 - smooth(distance, 90, 260);
+    const cityOpacity = descending ? 1 - smooth(distance, 90, 260) : 1;
     city.visible = cityOpacity > 0;
     for (const m of cityMaterials) {
       m.opacity = cityOpacity;
       m.transparent = cityOpacity < 1;
     }
-    buildings.scale.y = Math.max(0.001, 1 - smooth(distance, 32, 110));
-    borderMaterial.opacity = smooth(distance, 40, 300);
-    borderLines.visible = borderMaterial.opacity > 0;
+    buildings.scale.y = descending ? Math.max(0.001, 1 - smooth(distance, 32, 110)) : 1;
+    borderMaterial.opacity = descending ? smooth(distance, 40, 300) : 0;
+    prefecture.visible = descending;
 
     // 市内の印は、引いた画面でも見える大きさを保つ
-    const size = Math.max(1, Math.pow(distance / VENUE_DISTANCE, 0.75));
-    route.visible = distance < 200;
+    // スマホは上のメニューに日付が隠れないよう、ピンを低くする
+    const size = pinSize(distance) / (phone ? 0.72 : 1);
+    route.visible = !descending || distance < 200;
+    extraWidth.value = out * distance * 0.0016;
     pins.forEach(({ pin, pole, head }, i) => {
       const visited = still || position >= i + 0.95;
       pole.material = visited ? orange : waiting;
       head.material = visited ? white : waiting;
-      // スマホは上のメニューに日付が隠れないよう、ピンを低くする
-      pin.scale.setScalar(size * (phone ? 0.72 : 1));
+      pin.scale.setScalar(pinSize(distance));
     });
     legs.forEach((leg, i) => {
       if (!leg) return;
@@ -339,22 +401,22 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     const leg = legs[index];
     if (leg && at > index) leg.curve.getPoint(at - index, runner.position);
     else runner.position.copy(stops[index]).setY(0.05);
-    runner.scale.setScalar(size);
-    runner.visible = !still && position > 0.9;
+    runner.scale.setScalar(size * (1 - out));
+    runner.visible = out < 1 && position > 0.9;
     glow.position.copy(runner.position).setY(runner.position.y + 0.9);
-    glow.intensity = still ? 0 : smooth(position, 0.85, 1) * 9;
+    glow.intensity = still ? 0 : smooth(position, 0.85, 1) * 9 * (1 - out);
     const beat = (time / 2200) % 1;
-    ripple.visible = !still && position > 0.9;
+    ripple.visible = out < 1 && position > 0.9;
     ripple.position.copy(runner.position).setY(0.03);
     ripple.scale.setScalar((0.2 + beat * 1.5) * size);
-    rippleMaterial.opacity = (1 - beat) * 0.9;
+    rippleMaterial.opacity = (1 - beat) * 0.9 * (1 - out);
 
-    beaconMaterial.opacity = smooth(distance, 60, 400);
+    beaconMaterial.opacity = descending ? smooth(distance, 60, 400) : 0;
     beacon.visible = beaconRing.visible = beaconMaterial.opacity > 0;
     beacon.scale.setScalar(distance);
     beaconRing.scale.setScalar(distance * (0.006 + (still ? 0 : beat) * 0.03));
 
-    placeLabels(position, distance);
+    placeLabels(position, distance, out > 0.6);
     renderer.render(scene, camera);
     if (!still) frame = requestAnimationFrame(render);
   }
@@ -368,6 +430,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     camera.aspect = width / height;
     // パソコンは左、スマホは下に文字があるため、中心をずらす
     camera.setViewOffset(width, height, phone ? 0 : -width * 0.17, phone ? height * 0.13 : 0, width, height);
+    overview = findOverview();
     if (still) render(performance.now());
   }
   resize();
