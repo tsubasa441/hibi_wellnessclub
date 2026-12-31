@@ -13,6 +13,8 @@ export type SiteEvent = {
   place?: string;
   // 会場名に日本語が含まれるときだけ、英語表示用の名前を持つ
   placeEn?: string;
+  // 会場の [経度, 緯度]。立体地図で使う（住所を国土地理院の住所検索で変換した値）
+  at?: [number, number];
   price?: string;
   note?: string;
   capacity?: number;
@@ -26,6 +28,7 @@ type EventDetail = Required<Pick<SiteEvent, "name" | "time" | "place" | "price" 
   type: SiteEventType;
   note?: string;
   placeEn?: string;
+  at?: [number, number];
 };
 
 // 受付中かどうかは link_items が決める。link_items に無い時刻・会場・料金だけを、申込フォームから写して持つ
@@ -35,6 +38,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-07",
     type: "running",
     name: "UNPLAN RUN",
+    at: [130.37999, 33.590237],
     time: "19:15〜21:20",
     place: "UNPLAN FUKUOKA",
     price: "1,800円",
@@ -46,6 +50,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-10",
     type: "pilates",
     name: "Mat pilates",
+    at: [130.39801, 33.580143],
     time: "10:00〜11:15",
     place: "edgy pilates studio",
     price: "2,000円",
@@ -56,6 +61,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-11",
     type: "running",
     name: "MONDAY FEELS GOOD RUN",
+    at: [130.398438, 33.579437],
     time: "19:30〜21:30",
     place: "FEELS GOOD（中央区薬院）",
     placeEn: "FEELS GOOD (Yakuin, Chuo-ku)",
@@ -68,6 +74,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-13",
     type: "running",
     name: "GOOD UP NIGHT RUN",
+    at: [130.406815, 33.578613],
     time: "19:30〜21:30",
     place: "good up coffee",
     price: "2,000円",
@@ -79,6 +86,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-15",
     type: "yoga",
     name: "candle night yoga & journaling",
+    at: [130.391983, 33.585304],
     time: "19:20〜20:50",
     place: "福岡レンタルスタジオ CREA大名 2F",
     placeEn: "Rental studio CREA Daimyo, 2F",
@@ -90,6 +98,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-17",
     type: "boxing",
     name: "Boxing",
+    at: [130.354507, 33.582413],
     time: "9:00〜10:15",
     place: "ZEAL BOXING FITNESS 西新",
     placeEn: "ZEAL BOXING FITNESS Nishijin",
@@ -102,6 +111,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-23",
     type: "yoga",
     name: "MORNING YOGA",
+    at: [130.391983, 33.585304],
     time: "9:00〜9:50",
     place: "福岡レンタルスタジオ CREA大名Ⅱ 3F",
     placeEn: "Rental studio CREA Daimyo II, 3F",
@@ -113,6 +123,7 @@ const EVENT_DETAILS: EventDetail[] = [
     date: "2027-01-24",
     type: "running",
     name: "SUGARY RUN",
+    at: [130.395737, 33.585732],
     time: "8:30〜11:00",
     place: "SUGARY 今泉店",
     placeEn: "SUGARY Imaizumi",
