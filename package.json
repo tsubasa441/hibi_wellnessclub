@@ -25,7 +25,7 @@
     "https-proxy-agent": "^9.1.0",
     "kuroshiro": "^1.2.0",
     "kuroshiro-analyzer-kuromoji": "^1.1.0",
-    "next": "^16.4.6",
+    "next": "^16.5.3",
     "postcss": "^8.5.15",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -38,13 +38,16 @@
   "devDependencies": {
     "@types/three": "^0.188.0",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.3.5",
+    "eslint-config-next": "^16.5.3",
     "vitest": "^4.1.10"
   },
   "overrides": {
     "@paypayopa/paypayopa-sdk-node": {
       "jsonwebtoken": "^9.0.2",
       "uuid": "^11.1.1"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^15.0.14"
     }
   }
 }
