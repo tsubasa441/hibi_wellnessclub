@@ -975,6 +975,9 @@
 }
 }
 /* 種目ごとの写真。小さな見出しの下に、PC は4枚・スマホは2枚ずつ並べる */
+.site #photos {
+  padding-top: clamp(32px,4vw,48px);
+}
 .site .album+.album {
   margin-top: 64px;
 }
