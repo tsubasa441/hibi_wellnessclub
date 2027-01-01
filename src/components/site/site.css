@@ -138,6 +138,13 @@
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+/* Community の見出しと同じ書体・色 */
+.site .join h2 {
+  font-family: var(--font-zenkaku),sans-serif;
+  font-size: clamp(26px,3vw,40px);
+  font-weight: 700;
+  color: #2d1f17;
+}
 .site .join .how {
   margin-top: 48px;
   padding: 0;
