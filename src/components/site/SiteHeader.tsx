@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { href: "/community", label: "Community" },
 ];
 
-export default function SiteHeader({ lang }: { lang: Lang }) {
+export default function SiteHeader({ lang, showLangSwitch = true }: { lang: Lang; showLangSwitch?: boolean }) {
   const t = pickText(lang);
   const pathname = usePathname();
   const isTop = pathname === "/";
@@ -44,7 +44,7 @@ export default function SiteHeader({ lang }: { lang: Lang }) {
       <Link className="name" href="/" onClick={() => handleNav("/")}>
         <HibiLogo />
       </Link>
-      <LangSwitch lang={lang} />
+      {showLangSwitch && <LangSwitch lang={lang} />}
       <button
         ref={menuButton}
         type="button"

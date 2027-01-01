@@ -12,11 +12,12 @@ const plexJp = IBM_Plex_Sans_JP({
   preload: false,
 });
 
-export default async function SiteShell({ children }: { children: React.ReactNode }) {
-  const lang = await getLang();
+// jaOnly は日本語しか無いページ用。言語の切り替えを出さない
+export default async function SiteShell({ children, jaOnly = false }: { children: React.ReactNode; jaOnly?: boolean }) {
+  const lang = jaOnly ? "ja" : await getLang();
   return (
     <div lang={lang} className={`${archivo.variable} ${plexJp.variable} site`}>
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} showLangSwitch={!jaOnly} />
       {children}
     </div>
   );

@@ -21,7 +21,6 @@
 | SettingsMenu | `src/components/SettingsMenu.tsx` | マイページのアカウント設定。ニックネーム変更（`POST /api/profile/nickname`）・パスワード変更・クレジットカード登録/変更（`POST /api/payment-methods/square`）・ログアウト・アカウント削除（`POST /api/account/delete`）を提供（2026-10-16 に旧 `SettingsDrawer` から移設） |
 | SupportChat | `src/components/SupportChat.tsx` | お問い合わせのチャット（ユーザーの `/support`・管理画面の `/admin/support/[userId]` で共通）。自分の吹き出しは右・`bg-sage-600` 白文字、相手は左・`bg-base-100`（上に「Hibi 運営」等）。下に入力欄（2000文字・文字数表示）と送信ボタン。送信後と、開いている間の20秒ごとに `router.refresh()` で新着を取り直す |
 | ReserveTabs | `src/components/ReserveTabs.tsx` | 下ナビ「予約」内で、イベント一覧（`/events`）と予約済み一覧（`/bookings`）を切り替えるピル型の2択 |
-| PublicHeader | `src/components/PublicHeader.tsx` | 未ログインで見られるページ用の共通ヘッダー。`.nm-nav-top`（nav-bg背景）バーに「Hibi」ロゴ（`/` へのリンク）のみ。法定ページ（特商法・プライバシー・利用規約）に設置（トップページからは 2026-10-12 に撤去）。ログイン後の画面は `Header` を使う。**`/login`・`/register-complete`には設置しない**（`AuthShell` 内のロゴ表示で代替） |
 | AuthShell | `src/components/AuthShell.tsx` | ログイン・新規登録（`/login`）・登録完了（`/register-complete`）・パスワード再設定（`/auth/verify`・`/auth/reset-password`）で共通の外枠（`nav-bg` の背景・ロゴ・白いカード）。`above` でカードの上（ログインのタブ）を差し込める。2026-10-22 に写真パネルの `AuthPhotoPanel` から置き換え |
 | BottomNav | `src/components/BottomNav.tsx` | 下部ナビゲーション（ホーム / 予約 / チェックイン（中央の丸ボタン） / インパクト / マイページ。下記「下ナビ」参照） |
 | RankIcon | `src/components/RankIcon.tsx` | ランクアイコン表示 |
@@ -128,6 +127,7 @@
 - **`/`**：「THE CITY IS YOUR STUDIO.」（Bebas Neue。1語ずつ下から現れ、文字の中に街の映像（`CityFilm`。`hibi-top.mp4` から明るい5場面だけをつないだ `hibi-hero.mp4`）が流れ続ける。`prefers-reduced-motion` では最初から全部を表示し、映像は静止画。スマホは3行。2026-12-31、依頼者の指定でオレンジの線をやめて変更）、見出し「この街ごと、スタジオに変える」、`MonthLine`（次に開催がある月の日程をスクロールでたどる立体地図。下記）、Hibi の紹介（ロゴ＋「wellness club」と説明文。中央寄せ。見出しは同日、依頼者の指定で削除。2026-12-31、文章は依頼者が確定）、ご参加の流れ（会員登録→予約→お支払い→当日のチェックイン。見出しは Community と同じ Zen Kaku Gothic New の太字・こげ茶で、他の見出しより小さい。手順の下に `/community` へ移る「詳細はこちら」ボタンを置く（同日、依頼者の指定）。2027-01-01、依頼者の指定の文章で「参加について」（申し込み・持ち物・キャンセルと返金・中止）から差し替え）、種目ごとの写真（`PhotoAlbums`。Run・Yoga・Boxing・Training・Pilates・Agriculture の「○○ Photos」を縦に並べる。見せ方は thesydneyrunclub.com.au/community の Run photos にならい、小さな見出し（スマホ 13〜16px・PC 最大 18px。種目名と合わせて、320px 幅でも1行に収める。2027-01-01、依頼者の指定で 12px から拡大）の下に PC は4枚・高さ300px、スマホは2枚ずつの正方形。写真の下の説明文は出さず、読み上げ用の代替テキストにだけ使う（同日、依頼者の指定）。写真を押しても何も開かない。写真は `public/images/photos` に置き、位置情報などは取り除く。2027-01-01、依頼者の指定で「運営について」と差し替え。運営責任者・連絡先は特定商取引法に基づく表記とフッターにある）。この3つの背景は `/community` と同じ `nav-bg`（2027-01-01、依頼者の指定で白から変更）。会社・店舗向けの相談の欄は 2026-12-31、依頼者の指定で削除。直近4件のイベントのカードも同日、依頼者の指定で削除（申込フォームへのリンクは、公開ページのどこにも無くなった）。フッターは `/community` と同じ共通 `Footer`（2026-12-31、依頼者の指定で `SiteFooter` から変更。`/shop` も同じ）。退会直後のお知らせ（`AccountDeletedToast`）は従来どおり
 - **`/community`**：2026-12-30、依頼者の指定で、12/26 までのトップページの形（動画・紹介文・Program・濃色の `Footer`。下記の記録のとおり）に戻した。上部に `SiteHeader` のメニューを置く。同日、依頼者の指定で「Hibi / wellness club」のロゴを外し、その分だけ動画を高くした。申し込みの一覧・参加についての案内は無い
 - **`/shop`**：準備中のお知らせ
+- **法定ページ**（利用規約・プライバシーポリシー・特定商取引法に基づく表記）：ヘッダーは公開ページと同じ `SiteHeader`（2027-01-01、依頼者の指定で、ロゴだけの `PublicHeader` から変更。`PublicHeader` は削除）。本文が日本語だけのため「JA / EN」は出さない（`SiteShell` の `jaOnly`）。本文の下の「トップページに戻る」は同日、依頼者の指定で削除
 - **日本語／英語の切り替え**（2026-12-31、依頼者の指定）：`SiteHeader` の右側の `LangSwitch`（「JA / EN」。スマホはメニューボタンの左）で切り替える。選んだ言語は Cookie `hibi_lang`（1年）に保存し、未設定は日本語。Server Component は `getLang()`（`src/lib/getLang.ts`）で読み、文章は `pickText`（`src/lib/lang.ts`）で `t("日本語", "English")` と並べて書く。対象は `/`・`/community`・`/shop` とそのフッター。法定ページ・ログイン後の画面・申込フォームは日本語のみ。日本語表示では、`/community` の紹介文・Program の説明文・フッターの一言に添えていた英訳を出さない（同日、依頼者の指定で削除）。会場名の英語は `EVENT_DETAILS` の `placeEn`（無ければ元の会場名）。管理画面で付けたリンクのタイトルは訳さない
 - **日程の立体地図**（2026-12-31、依頼者の指定で1本の線から変更）：福岡県全体の立体地図から福岡市内へ降り、イベントの会場を日付順にたどる。会場の間はオレンジの道のりが伸び、視点が追いかける。最後の会場のあとは視点が引き、全会場の日付と道のりが入る全体像（文章は冒頭の見出しに戻る）で少し止まってから、次のセクションへ移る（同日、依頼者の指定）。3D は `three`（`cityMap.ts`。`FukuokaMap` が画面に近づいてから読み込み、画面外では描画を止める）。スクロールと会場の対応は `src/lib/mapRoute.ts` の `getRouteStep`。会場の位置は、管理画面のイベントの「住所」から保存時に調べた値（`map_lng`・`map_lat`）。住所が未登録、または地図の範囲（西新〜高砂。`isOnMap`）の外のイベントの番では、どの会場も指さず全体像に引いて文章だけを出す。月のすべてに位置が無いとき・WebGL が使えないときは、従来の線（`MonthRoute`）になる。`prefers-reduced-motion` では、訪れる会場を1枚に収めた静止した地図。地図データ `public/map/fukuoka.json` は `scripts/build-map-data.mjs` で作る（県の形＝国土数値情報、道路・建物・水辺・公園＝OpenStreetMap。建物は箱に簡略化し、高さが未登録のものは推定、見やすさのため高さを1.7倍）。配色は黒（night）とクリーム色（day）の2つで、日本時間の月曜 0:00 に1週間ごとに入れ替わる（2026-12-28 の週が黒、2027-01-04 の週がクリーム色。`src/lib/mapTheme.ts`。2027-01-01、依頼者の指定）。地図の色は `mapPalettes.ts`、文字の色は `site.css` の `.month.day`。本番以外では `/?map=day`・`/?map=night` で配色を選んで見られる。画面の出典表記は外さない（利用条件）。建物があるのは西新〜高砂の範囲だけ
 - **イベントとの連動**（2026-12-31、依頼者の指定）：「次の開催」と日程の地図は、管理画面で登録した公開中のイベント（`events`）から作る（`getSiteSchedule`、`src/lib/siteEvents.ts` の `getSchedule`）。申込フォームからの書き写し（`EVENT_DETAILS`）とリンク集（`link_items`）はトップでは使わない。次の開催＝まだ始まっていない最初の回。日程＝今日以降で最初に開催がある月の全日程。これからのイベントが無ければ、どちらも出さない。冒頭の文は、その月なら「今月も」、先の月なら「1月も」になる。イベント名・会場名の英訳は持たず、英語表示でも登録したまま出す。トップに申し込みのボタンは置かない（同日、依頼者の指定で見送り）
@@ -144,7 +144,7 @@
 
 | エリア | 内容 |
 |--------|------|
-| ヘッダー | なし（トップページのみ。法定ページ等は従来どおり `PublicHeader`） |
+| ヘッダー | なし（トップページのみ。法定ページは当時 `PublicHeader`。現在は `SiteHeader`） |
 | ページ背景 | `bg-nav-bg`（ヘッダー・フッターと同じ色。`nav-bg` を Header/BottomNav 以外で使う例外。依頼者の指定）。左右 16px（sm 以上 24px）の余白 |
 | ロゴ（カードの上） | 中央揃えで「Hibi」のロゴ画像（`h1` 内の `<Image>`、`public/images/hibi-logo.png`。`hibi_logo.jpg` から文字だけを透過 PNG に切り出したもの・高さ 32px、sm 以上 36px（同日、依頼者の指摘で 40px・48px から縮小）。2026-10-21 に依頼者の指定で Outfit の文字から変更）と「wellness club」（小文字・font-dm / tracking-[0.1em] / ink-500。2026-10-21 に依頼者の指定で Outfit・0.3em から変更）。動画の外、ページ背景の上に置く（参考サイトの配置に合わせた） |
 | ヒーローカード | 最大幅 `max-w-5xl`・`rounded-2xl`・高さは画面の約3割（`30svh`、sm 以上 `38svh`、220〜380px。2026-10-12 に依頼者の指摘で4回短くし、あわせて見出し・ボタンも小さくした）。最初の画面にはロゴ・カード・紹介文が入る。`main` に `min-h-[calc(100svh+1.5rem)]` を付け、ページが短くてもフッター（影を含む）は最初の画面に出さず、スクロールした最後に表示する。中に `HeroBackground`（Client Component、`HERO_SLIDES` の写真・動画を7秒ごとにクロスフェード。現状は `public/videos/hibi-top.mp4` 1本でループ再生）と黒の重ね `bg-black/30` |
@@ -158,7 +158,7 @@
 
 ## ログイン・新規登録ページ（`/login`）
 
-2026-10-22、依頼者の指定で、2026-09-25 の写真パネル＋分割レイアウト（`AuthPhotoPanel`。削除済み）をやめ、ホームと同じテイストにした。登録完了画面（`/register-complete`）・パスワード再設定の2画面（`/auth/verify`・`/auth/reset-password`）も同じ外枠 `AuthShell` とスタイルで揃える。`PublicHeader`・`Footer`はこれらの画面には設置しない（ロゴは `AuthShell` 内、利用規約・プライバシーポリシーへは新規登録フォーム内の同意文言から遷移できる）。
+2026-10-22、依頼者の指定で、2026-09-25 の写真パネル＋分割レイアウト（`AuthPhotoPanel`。削除済み）をやめ、ホームと同じテイストにした。登録完了画面（`/register-complete`）・パスワード再設定の2画面（`/auth/verify`・`/auth/reset-password`）も同じ外枠 `AuthShell` とスタイルで揃える。`SiteHeader`・`Footer`はこれらの画面には設置しない（ロゴは `AuthShell` 内、利用規約・プライバシーポリシーへは新規登録フォーム内の同意文言から遷移できる）。
 
 ### レイアウト構成
 

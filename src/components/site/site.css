@@ -431,6 +431,7 @@
   font-size: 23px;
 }
 .site .menu {
+  grid-column: 3;
   display: block;
 }
 .site .lang {

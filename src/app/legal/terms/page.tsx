@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
-import PublicHeader from "@/components/PublicHeader";
+import SiteShell from "@/components/site/SiteShell";
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
@@ -179,8 +179,9 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 export default function TermsPage() {
   return (
     <div className="min-h-screen app-bg flex flex-col">
-    <PublicHeader />
-    <main className="relative flex-1 flex flex-col items-center px-4 pt-10 sm:pt-16 pb-6">
+    {/* site.css が本文に効かないよう、SiteShell はメニューだけに使う */}
+    <SiteShell jaOnly>{null}</SiteShell>
+    <main className="relative isolate flex-1 flex flex-col items-center px-4 pt-[84px] sm:pt-[108px] min-[821px]:pt-[120px] pb-6">
       <div className="relative z-10 w-full max-w-2xl bg-white border border-base-200 rounded-2xl p-6 sm:p-8 animate-fade-up">
         <div className="text-center mb-6">
           <span className="font-outfit text-2xl font-medium text-ink-700 tracking-wide">Hibi</span>
@@ -196,12 +197,6 @@ export default function TermsPage() {
               <div className="font-dm text-sm text-ink-500 leading-relaxed">{section.body}</div>
             </section>
           ))}
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/" className="font-outfit text-xs text-sage-500 hover:text-sage-600 transition">
-            トップページに戻る
-          </Link>
         </div>
       </div>
     </main>
