@@ -3,6 +3,7 @@ import { pickText, type Lang } from "@/lib/lang";
 
 type Photo = { file: string; width: number; height?: number; ja: string; en: string };
 
+// ja / en は画面に出さず、読み上げ用の代替テキストに使う。
 // 写真は public/images/photos に置く（高さは900pxまで。位置情報などは取り除いておく）
 const DEFAULT_HEIGHT = 900;
 
@@ -86,13 +87,12 @@ export default function PhotoAlbums({ lang }: { lang: Lang }) {
                 <div>
                   <Image
                     src={`/images/photos/${photo.file}.jpg`}
-                    alt=""
+                    alt={t(photo.ja, photo.en)}
                     width={photo.width}
                     height={photo.height ?? DEFAULT_HEIGHT}
                     sizes="(max-width: 820px) 90vw, 540px"
                   />
                 </div>
-                <p>{t(photo.ja, photo.en)}</p>
               </li>
             ))}
           </ul>
