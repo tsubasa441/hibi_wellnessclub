@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import HibiLogo from "@/components/site/HibiLogo";
 import CityFilm from "@/components/site/CityFilm";
 import MonthLine from "@/components/site/MonthLine";
+import PhotoAlbums from "@/components/site/PhotoAlbums";
 import { getSiteSchedule } from "@/components/site/getSiteSchedule";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
@@ -133,33 +134,7 @@ export default async function HomePage({
             </div>
           </section>
 
-          <section className="sec" id="about">
-            <div className="two">
-              <h2>{t("運営について", "About us")}</h2>
-              <table>
-                <tbody>
-                  <tr>
-                    <th scope="row">{t("名称", "Name")}</th>
-                    <td>Hibi wellness club</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t("運営責任者", "Run by")}</th>
-                    <td>{t("中村瞭佑", "Nakamura Ryosuke")}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t("活動内容", "What we do")}</th>
-                    <td>{t("福岡での運動イベントの企画・運営", "Plan and run fitness events in Fukuoka")}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">{t("連絡先", "Contact")}</th>
-                    <td>
-                      <a href="mailto:hibi.wellnessclub@gmail.com">hibi.wellnessclub@gmail.com</a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <PhotoAlbums lang={lang} />
         </main>
       </SiteShell>
       {/* site.css の指定が効かないよう、SiteShell の外に置く */}
