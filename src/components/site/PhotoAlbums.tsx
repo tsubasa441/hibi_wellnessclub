@@ -58,7 +58,7 @@ const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
     label: "農業体験",
     photos: [
       { file: "agriculture-1", width: 1350, ja: "柿畑での集合写真", en: "Group photo in the persimmon orchard" },
-      { file: "agriculture-2", width: 1350, ja: "とれたてのにんじん", en: "Freshly picked carrots" },
+      { file: "agriculture-5", width: 786, ja: "じゃがいもの収穫", en: "Harvesting potatoes" },
       { file: "agriculture-3", width: 1350, ja: "にんじんの収穫", en: "Harvesting carrots" },
       { file: "agriculture-4", width: 1350, ja: "柿の収穫", en: "Picking persimmons" },
     ],
