@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import SiteShell from "@/components/site/SiteShell";
 import Footer from "@/components/Footer";
 import HibiLogo from "@/components/site/HibiLogo";
@@ -139,6 +140,9 @@ export default async function HomePage({
                 </p>
               </li>
             </ol>
+            <Link className="more" href="/community">
+              {t("詳細はこちら", "More details")}
+            </Link>
           </section>
 
           <PhotoAlbums lang={lang} />
