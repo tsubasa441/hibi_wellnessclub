@@ -985,14 +985,14 @@
   min-height: 44px;
 }
 .site .album h2 {
-  font-size: 12px;
+  font-size: clamp(16px,1.5vw,18px);
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
 .site .album header p {
   color: var(--grey);
-  font-size: 13px;
+  font-size: 15px;
 }
 .site .album ul {
   display: grid;
