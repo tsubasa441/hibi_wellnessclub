@@ -1024,3 +1024,46 @@
   transform: none;
 }
 }
+/* 立体地図の明るい配色。黒い配色と1週間ごとに入れ替わる（lib/mapTheme.ts） */
+.site .month.day {
+  --black: var(--color-nav-bg);
+  --run: #b9522c;
+  --soft: #5a615e;
+  color: #2d1f17;
+}
+.site .month.day .intro {
+  color: inherit;
+}
+/* 建物の影が文字に重ならないよう、文字の側をより広く隠す */
+.site .month.day .map::after {
+  background: linear-gradient(90deg,var(--black) 30%,transparent 44%);
+}
+.site .month.day .map span {
+  background: rgba(255,255,255,.92);
+  color: #2c3531;
+}
+.site .month.day .map span.on {
+  background: var(--run);
+  color: #fff;
+}
+.site .month.day .credit {
+  color: #5a615e;
+}
+.site .month.day .base {
+  stroke: #c7c7b4;
+}
+.site .month.day .dot.on {
+  fill: #2f6a51;
+  stroke: #2f6a51;
+}
+.site .month.day .lbl {
+  fill: #5a615e;
+}
+.site .month.day .lbl.on {
+  fill: #2d1f17;
+}
+@media(max-width:820px){
+.site .month.day .map::after {
+  background: linear-gradient(0deg,var(--black) 38%,transparent 58%);
+}
+}

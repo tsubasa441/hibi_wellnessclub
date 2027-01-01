@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import type { MapTheme } from "@/lib/mapTheme";
 import type { CityMap, LngLat, MapData } from "./cityMap";
 
 type Props = {
   venues: (LngLat | null)[];
   labels: string[];
+  theme: MapTheme;
   position: RefObject<number>;
   onError: () => void;
 };
 
 // 立体地図。画面に近づいてから、3D の部品と地図データを読み込む
-export default function FukuokaMap({ venues, labels, position, onError }: Props) {
+export default function FukuokaMap({ venues, labels, theme, position, onError }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const labelNodes = useRef<(HTMLSpanElement | null)[]>([]);
   const venueKey = JSON.stringify(venues);
@@ -40,6 +42,7 @@ export default function FukuokaMap({ venues, labels, position, onError }: Props)
           labels: labelNodes.current,
           venues: JSON.parse(venueKey) as (LngLat | null)[],
           data,
+          theme,
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           getPosition: () => position.current ?? 0,
         });
@@ -67,12 +70,12 @@ export default function FukuokaMap({ venues, labels, position, onError }: Props)
       sizer.disconnect();
       map?.dispose();
     };
-  }, [venueKey, position, onError]);
+  }, [venueKey, theme, position, onError]);
 
   return (
     <div className="map" aria-hidden="true">
-      {/* 会場が変わると描画先ごと作り直す（一度閉じた描画先は使い回せない） */}
-      <canvas key={venueKey} ref={canvas} />
+      {/* 会場や配色が変わると描画先ごと作り直す（一度閉じた描画先は使い回せない） */}
+      <canvas key={`${theme}${venueKey}`} ref={canvas} />
       {labels.map((label, i) => (
         <span
           key={i}

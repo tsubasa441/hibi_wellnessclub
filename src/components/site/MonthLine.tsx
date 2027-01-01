@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickText, type Lang } from "@/lib/lang";
+import type { MapTheme } from "@/lib/mapTheme";
 import { getRouteStep } from "@/lib/mapRoute";
 import { formatEventDay, formatEventTime, getDayOfMonth, type SiteEvent } from "@/lib/siteEvents";
 import FukuokaMap from "./FukuokaMap";
@@ -9,9 +10,9 @@ import MonthRoute from "./MonthRoute";
 
 const LAST_DAY = 31;
 
-type Props = { events: SiteEvent[]; isThisMonth: boolean; lang: Lang };
+type Props = { events: SiteEvent[]; isThisMonth: boolean; theme: MapTheme; lang: Lang };
 
-export default function MonthLine({ events, isThisMonth, lang }: Props) {
+export default function MonthLine({ events, isThisMonth, theme, lang }: Props) {
   const t = pickText(lang);
   const section = useRef<HTMLElement>(null);
   const position = useRef(0);
@@ -59,12 +60,13 @@ export default function MonthLine({ events, isThisMonth, lang }: Props) {
   const event = events[current];
 
   return (
-    <section ref={section} className="month" aria-label={t(`${month}の開催予定`, `Schedule for ${month}`)}>
+    <section ref={section} className={`month ${theme}`} aria-label={t(`${month}の開催予定`, `Schedule for ${month}`)}>
       <div className="stage">
         {useMap ? (
           <FukuokaMap
             venues={events.map((e) => e.at)}
             labels={labels.map((l) => l.day)}
+            theme={theme}
             position={position}
             onError={handleMapError}
           />

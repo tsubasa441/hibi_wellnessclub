@@ -4,6 +4,8 @@ import {
   MeshLambertMaterial, Object3D, PerspectiveCamera, PointLight, QuadraticBezierCurve3, RingGeometry, Scene, Shape,
   ShapeGeometry, SphereGeometry, TubeGeometry, Vector3, WebGLRenderer,
 } from "three";
+import type { MapTheme } from "@/lib/mapTheme";
+import { MAP_PALETTES } from "./mapPalettes";
 
 // 長さの単位は 100m。x = 東、z = 南、y = 上
 export type LngLat = [number, number];
@@ -25,6 +27,7 @@ type Options = {
   labels: (HTMLElement | null)[];
   venues: (LngLat | null)[];
   data: MapData;
+  theme: MapTheme;
   // 動きを減らす設定のとき。最初から全会場の全体像で止める
   still: boolean;
   getPosition: () => number;
@@ -32,8 +35,6 @@ type Options = {
 
 export type CityMap = { start: () => void; stop: () => void; resize: () => void; dispose: () => void };
 
-const BLACK = 0x0a0a0a;
-const ORANGE = 0xff7a3d;
 const VENUE_DISTANCE = 8.5;
 const OVERVIEW_DISTANCE = 2300;
 const PIN_HEIGHT = 1.7;
@@ -58,15 +59,16 @@ function smooth(value: number, from: number, to: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export function createCityMap({ canvas, labels, venues, data, still, getPosition }: Options): CityMap {
+export function createCityMap({ canvas, labels, venues, data, theme, still, getPosition }: Options): CityMap {
+  const colors = MAP_PALETTES[theme];
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setClearColor(BLACK);
+  renderer.setClearColor(colors.background);
   const scene = new Scene();
-  const fog = new Fog(BLACK, 1, 10);
+  const fog = new Fog(colors.background, 1, 10);
   scene.fog = fog;
   const camera = new PerspectiveCamera(35, 1, 0.1, 100);
 
-  scene.add(new HemisphereLight(0xffffff, 0x222222, 1.1));
+  scene.add(new HemisphereLight(0xffffff, colors.groundLight, 1.1));
   const sun = new DirectionalLight(0xffffff, 2.2);
   sun.position.set(-3, 5, 2);
   scene.add(sun);
@@ -82,8 +84,8 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
 
   // ---- 福岡県 ----
   const prefecture = new Group();
-  const topMaterial = new MeshLambertMaterial({ color: 0x2b2b2b });
-  const sideMaterial = new MeshLambertMaterial({ color: 0x5a3322 });
+  const topMaterial = new MeshLambertMaterial({ color: colors.top });
+  const sideMaterial = new MeshLambertMaterial({ color: colors.side });
   const shapes = data.prefecture.map((p) => toShape(p, 0.1));
   const block = new Mesh(new ExtrudeGeometry(shapes, { depth: 26, bevelEnabled: false }), [topMaterial, sideMaterial]);
   block.rotation.x = -Math.PI / 2;
@@ -96,7 +98,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
       border.push(p[i] / 10, 0, -p[i + 1] / 10, p[j] / 10, 0, -p[j + 1] / 10);
     }
   }
-  const borderMaterial = new LineBasicMaterial({ color: 0x6a6a6a, transparent: true });
+  const borderMaterial = new LineBasicMaterial({ color: colors.border, transparent: true });
   const borderLines = new LineSegments(new BufferGeometry().setAttribute("position", new Float32BufferAttribute(border, 3)), borderMaterial);
   prefecture.add(borderLines);
   scene.add(prefecture);
@@ -119,17 +121,17 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     mesh.renderOrder = y * 1000;
     city.add(mesh);
   };
-  addFlat([data.land], 0x171717, 0);
-  addFlat([data.sea], 0x10222c, 0.004);
-  addFlat(data.islands, 0x171717, 0.008);
-  addFlat(data.parks, 0x1c2a20, 0.008);
-  addFlat(data.water, 0x14303d, 0.012);
+  addFlat([data.land], colors.land, 0);
+  addFlat([data.sea], colors.sea, 0.004);
+  addFlat(data.islands, colors.land, 0.008);
+  addFlat(data.parks, colors.park, 0.008);
+  addFlat(data.water, colors.water, 0.012);
 
   const roadPositions: number[] = [];
   const roadColors: number[] = [];
   for (const [kind, ...p] of data.roads) {
     const half = ROAD_WIDTH[kind] / 2;
-    const shade = [0.075, 0.12, 0.17][kind];
+    const shade = new Color(colors.roads[kind]);
     for (let i = 0; i + 3 < p.length; i += 2) {
       const [ax, az, bx, bz] = [p[i] / 100, -p[i + 1] / 100, p[i + 2] / 100, -p[i + 3] / 100];
       const length = Math.hypot(bx - ax, bz - az);
@@ -139,7 +141,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
       const corner = [ax + nx, az + nz, bx + nx, bz + nz, bx - nx, bz - nz, ax - nx, az - nz];
       for (const c of [0, 1, 2, 0, 2, 3]) {
         roadPositions.push(corner[c * 2], 0.016, corner[c * 2 + 1]);
-        roadColors.push(shade, shade, shade);
+        roadColors.push(shade.r, shade.g, shade.b);
       }
     }
   }
@@ -155,6 +157,8 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
   const buildings = new InstancedMesh(boxGeometry, cityMaterial(new MeshLambertMaterial({ color: 0xffffff })), count);
   const dummy = new Object3D();
   const tint = new Color();
+  const low = new Color(colors.lowBuilding);
+  const high = new Color(colors.highBuilding);
   for (let i = 0; i < count; i++) {
     const [x, y, w, d, angle, h] = data.buildings.slice(i * 6, i * 6 + 6);
     dummy.position.set(x / 100, 0, -y / 100);
@@ -162,7 +166,7 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     dummy.scale.set(w / 100, (h / 100) * HEIGHT_SCALE, d / 100);
     dummy.updateMatrix();
     buildings.setMatrixAt(i, dummy.matrix);
-    buildings.setColorAt(i, tint.setScalar(0.09 + Math.min(0.16, h / 420) + ((i * 7) % 5) * 0.006));
+    buildings.setColorAt(i, tint.copy(low).lerp(high, Math.min(1, h / 67) + ((i * 7) % 5) * 0.0375));
   }
   buildings.frustumCulled = false;
   buildings.renderOrder = 20;
@@ -171,12 +175,12 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
 
   // ---- 会場と道のり ----
   const route = new Group();
-  const orange = new MeshBasicMaterial({ color: ORANGE });
-  const white = new MeshBasicMaterial({ color: 0xffffff });
-  const waiting = new MeshBasicMaterial({ color: 0x9a9a9a });
+  const accent = new MeshBasicMaterial({ color: colors.accent });
+  const visitedHead = new MeshBasicMaterial({ color: colors.visited });
+  const waiting = new MeshBasicMaterial({ color: colors.waiting });
   // 引いた全体像でも道のりが見えるよう、線を太らせる
   const extraWidth = { value: 0 };
-  const lineMaterial = new MeshBasicMaterial({ color: ORANGE });
+  const lineMaterial = new MeshBasicMaterial({ color: colors.accent });
   lineMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.extraWidth = extraWidth;
     shader.vertexShader = `uniform float extraWidth;\n${shader.vertexShader}`.replace(
@@ -208,16 +212,16 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     return { curve, line };
   });
 
-  const runner = new Mesh(new SphereGeometry(0.13, 20, 14), white);
-  const glow = new PointLight(ORANGE, 0, 0, 1.6);
-  const rippleMaterial = new MeshBasicMaterial({ color: ORANGE, transparent: true, side: 2, depthWrite: false });
+  const runner = new Mesh(new SphereGeometry(0.13, 20, 14), new MeshBasicMaterial({ color: colors.runner }));
+  const glow = new PointLight(colors.accent, 0, 0, 1.6);
+  const rippleMaterial = new MeshBasicMaterial({ color: colors.accent, transparent: true, side: 2, depthWrite: false });
   const ripple = new Mesh(new RingGeometry(0.93, 1, 64), rippleMaterial);
   ripple.rotation.x = -Math.PI / 2;
   route.add(runner, glow, ripple);
   scene.add(route);
 
   // 県全体では会場が点になるため、市の場所を1本の光の柱で示す
-  const beaconMaterial = new MeshBasicMaterial({ color: ORANGE, transparent: true, fog: false });
+  const beaconMaterial = new MeshBasicMaterial({ color: colors.accent, transparent: true, fog: false });
   const beacon = new Mesh(new CylinderGeometry(0.004, 0.004, 0.13, 12).translate(0, 0.065, 0), beaconMaterial);
   beacon.position.copy(stops[0]);
   const beaconRing = new Mesh(new RingGeometry(0.92, 1, 64), beaconMaterial);
@@ -395,8 +399,8 @@ export function createCityMap({ canvas, labels, venues, data, still, getPosition
     extraWidth.value = (1 - shown) * distance * 0.0016;
     pins.forEach(({ pin, pole, head }, i) => {
       const visited = still || position >= i + 0.95;
-      pole.material = visited ? orange : waiting;
-      head.material = visited ? white : waiting;
+      pole.material = visited ? accent : waiting;
+      head.material = visited ? visitedHead : waiting;
       pin.scale.setScalar(pinSize(distance));
     });
     legs.forEach((leg, i) => {

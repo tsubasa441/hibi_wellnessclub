@@ -10,6 +10,7 @@ import PhotoAlbums from "@/components/site/PhotoAlbums";
 import { getSiteSchedule } from "@/components/site/getSiteSchedule";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
+import { getMapTheme } from "@/lib/mapTheme";
 import { formatEventDay } from "@/lib/siteEvents";
 import AccountDeletedToast from "./AccountDeletedToast";
 
@@ -21,9 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ accountDeleted?: string }>;
+  searchParams: Promise<{ accountDeleted?: string; map?: string }>;
 }) {
-  const accountDeleted = (await searchParams).accountDeleted === "1";
+  const params = await searchParams;
+  const accountDeleted = params.accountDeleted === "1";
+  // 翌週の配色も先に見られるよう、本番以外では ?map=day / ?map=night で選べる
+  const picked = process.env.VERCEL_ENV !== "production" && (params.map === "day" || params.map === "night") ? params.map : null;
+  const theme = picked ?? getMapTheme(new Date());
   const lang = await getLang();
   const t = pickText(lang);
   const { next, month, isThisMonth } = await getSiteSchedule();
@@ -66,7 +71,7 @@ export default async function HomePage({
             </div>
           </section>
 
-          {month.length > 0 && <MonthLine events={month} isThisMonth={isThisMonth} lang={lang} />}
+          {month.length > 0 && <MonthLine events={month} isThisMonth={isThisMonth} theme={theme} lang={lang} />}
 
           <section className="sec group" id="community">
             <div className="lockup">
