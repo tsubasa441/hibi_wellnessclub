@@ -140,6 +140,8 @@
 }
 .site .join .how {
   margin-top: 48px;
+  padding: 0;
+  list-style: none;
 }
 .site .join p {
   color: var(--grey);

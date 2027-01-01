@@ -98,45 +98,47 @@ export default async function HomePage({
           </section>
 
           <section className="sec join">
-            <h2>{t("参加について", "How to join")}</h2>
-            <div className="how">
-              <div>
-                <h3>{t("申し込み", "Sign up")}</h3>
+            <h2>{t("ご参加の流れ", "How to join")}</h2>
+            <ol className="how">
+              <li>
+                <h3>{t("1. 会員登録", "1. Create an account")}</h3>
                 <p>
                   {t(
-                    "Community ページの「イベントご参加の方はこちら」から会員登録し、行きたいイベントを選んで予約してください。お支払いはクレジットカードか PayPay です。",
-                    "Go to “Join our events” on the Community page, create an account, then choose an event and book it. Pay by credit card or PayPay. The booking pages are in Japanese."
+                    "COMMUNITYページの「イベントご参加の方はこちら」から会員登録を行い、ご自身のアカウントを作成してください。",
+                    "Go to “Join our events” on the Community page and sign up for your own account. The account pages are in Japanese."
                   )}
                 </p>
-              </div>
-              <div>
-                <h3>{t("持ち物", "What to bring")}</h3>
+              </li>
+              <li>
+                <h3>{t("2. イベントの予約", "2. Book an event")}</h3>
                 <p>
                   {t(
-                    "動きやすい服装と飲み物をお持ちください。ほかに必要なものは、各イベントのページに記載しています。",
-                    "Wear clothes you can move in and bring a drink. Anything else you need is listed on each event page."
+                    "アカウント内の予約ページで、参加したいイベントを選んで予約してください。",
+                    "On the booking page in your account, choose the event you want to join and book it."
                   )}
                 </p>
-              </div>
-              <div>
-                <h3>{t("キャンセルと返金", "Cancellations and refunds")}</h3>
+              </li>
+              <li>
+                <h3>{t("3. お支払い", "3. Pay")}</h3>
                 <p>
                   {t(
-                    "開催日の2日前までは全額返金します。前日と当日のキャンセルは返金の対象外です。",
-                    "Cancel at least two days before the event for a full refund. We cannot refund cancellations made the day before or on the day."
+                    "お支払いの完了をもって、予約確定となります。",
+                    "Your booking is confirmed once your payment is complete."
                   )}
+                  <br />
+                  {t("※お支払いがお済みでない場合、予約は完了しませんのでご注意ください。", "Please note that your booking is not complete until you have paid.")}
                 </p>
-              </div>
-              <div>
-                <h3>{t("中止になる場合", "If we cancel")}</h3>
+              </li>
+              <li>
+                <h3>{t("4. 当日のチェックイン", "4. Check in on the day")}</h3>
                 <p>
                   {t(
-                    "天候や講師の都合で変更や中止になることがあります。主催者の都合で中止した場合は、全額返金します。",
-                    "Events may change or be cancelled because of the weather or the instructor's schedule. If we cancel an event for our own reasons, you get a full refund."
+                    "イベント当日は「チェックイン」からお手続きのうえ、チェックイン完了の画面をスタッフにご提示ください。確認後、イベントにご参加いただけます。",
+                    "On the day of the event, check in from “チェックイン” (Check-in) in your account and show the completed screen to our staff. Once they have confirmed it, you can join the event."
                   )}
                 </p>
-              </div>
-            </div>
+              </li>
+            </ol>
           </section>
 
           <PhotoAlbums lang={lang} />
