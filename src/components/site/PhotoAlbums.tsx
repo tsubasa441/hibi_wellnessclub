@@ -33,6 +33,8 @@ const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
     photos: [
       { file: "boxing-1", width: 1600, ja: "ジムでの集合写真", en: "Group photo at the gym" },
       { file: "boxing-2", width: 1622, ja: "構えとステップの練習", en: "Practicing stance and footwork" },
+      { file: "boxing-3", width: 1168, height: 632, ja: "グローブをつけての練習", en: "Training with gloves on" },
+      { file: "boxing-4", width: 1124, height: 634, ja: "ファイティングポーズの練習", en: "Practicing the guard" },
     ],
   },
   {
@@ -42,6 +44,7 @@ const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
       { file: "training-1", width: 1600, ja: "ビーチでの集合写真", en: "Group photo on the beach" },
       { file: "training-2", width: 1626, ja: "砂浜でのトレーニング", en: "Training on the sand" },
       { file: "training-3", width: 500, ja: "ペアでのトレーニング", en: "Partner training" },
+      { file: "training-4", width: 1088, height: 408, ja: "逆立ちのトレーニング", en: "Partner handstands" },
     ],
   },
   {
