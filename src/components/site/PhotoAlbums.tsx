@@ -1,19 +1,19 @@
 import Image from "next/image";
 import { pickText, type Lang } from "@/lib/lang";
 
-type Photo = { file: string; width: number; ja: string; en: string };
+type Photo = { file: string; width: number; height?: number; ja: string; en: string };
 
-// 写真は public/images/photos に置く（高さ900px。位置情報などは取り除いておく）
-const HEIGHT = 900;
+// 写真は public/images/photos に置く（高さは900pxまで。位置情報などは取り除いておく）
+const DEFAULT_HEIGHT = 900;
 
 const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
   {
     title: "Run Photos",
     label: "ランニング",
     photos: [
-      { file: "run-1", width: 1600, ja: "FEELS GOOD STORE での集合写真", en: "Group photo at FEELS GOOD STORE" },
+      { file: "run-5", width: 1168, height: 588, ja: "桜井二見ヶ浦での集合写真", en: "Group photo at Sakurai Futamigaura" },
       { file: "run-2", width: 1600, ja: "UNPLAN での集合写真", en: "Group photo at UNPLAN" },
-      { file: "run-3", width: 1600, ja: "カフェでの交流", en: "Catching up at a cafe" },
+      { file: "run-6", width: 1168, height: 638, ja: "カフェでの交流", en: "Catching up at a cafe" },
       { file: "run-4", width: 500, ja: "夜の店先でのひととき", en: "Evening outside the shop" },
     ],
   },
@@ -22,7 +22,7 @@ const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
     label: "ヨガ",
     photos: [
       { file: "yoga-1", width: 1600, ja: "木陰でのヨガ", en: "Yoga in the shade" },
-      { file: "yoga-2", width: 1600, ja: "芝生の上でのヨガ", en: "Yoga on the grass" },
+      { file: "yoga-5", width: 1168, height: 636, ja: "夕暮れのヨガ", en: "Yoga at dusk" },
       { file: "yoga-3", width: 1600, ja: "夜の公園でのヨガ", en: "Night yoga in the park" },
       { file: "yoga-4", width: 1600, ja: "室内でのヨガ", en: "Indoor yoga" },
     ],
@@ -51,6 +51,7 @@ const ALBUMS: { title: string; label: string; photos: Photo[] }[] = [
       { file: "pilates-2", width: 1626, ja: "スタジオでのピラティス", en: "Pilates in the studio" },
       { file: "pilates-1", width: 500, ja: "体幹を使う動き", en: "Working the core" },
       { file: "pilates-3", width: 1620, ja: "姿勢を整える時間", en: "Finding good posture" },
+      { file: "pilates-5", width: 500, height: 462, ja: "マットでのピラティス", en: "Mat Pilates" },
     ],
   },
   {
@@ -84,7 +85,7 @@ export default function PhotoAlbums({ lang }: { lang: Lang }) {
                     src={`/images/photos/${photo.file}.jpg`}
                     alt=""
                     width={photo.width}
-                    height={HEIGHT}
+                    height={photo.height ?? DEFAULT_HEIGHT}
                     sizes="(max-width: 820px) 90vw, 540px"
                   />
                 </div>
