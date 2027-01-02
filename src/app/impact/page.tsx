@@ -12,6 +12,9 @@ import { getRankByLevel, getNextRank } from "@/lib/ranks";
 import { countReferralReach } from "@/lib/referrals";
 import { createServiceClient } from "@/lib/supabase/service";
 import { getYearMonthJst, getJstParts } from "@/lib/date";
+import { monthName } from "@/lib/eventLabels";
+import { getLang } from "@/lib/getLang";
+import { pickText } from "@/lib/lang";
 
 // ---- バッジ型定義 ----
 type BadgeRow = {
@@ -30,7 +33,7 @@ type UserBadgeRow = {
 
 // ---- バッジのスタンプ（Server Component） ----
 // 取得済みは塗り（クラス初参加は種別の色）、未取得は点線の輪
-function BadgeStamp({ mark, name, earned, earnedClass }: { mark: string; name: string; earned: boolean; earnedClass: string }) {
+function BadgeStamp({ mark, name, earned, earnedLabel, earnedClass }: { earnedLabel: string; mark: string; name: string; earned: boolean; earnedClass: string }) {
   return (
     <li className="flex flex-col items-center gap-1.5 min-w-0">
       <span
@@ -43,7 +46,7 @@ function BadgeStamp({ mark, name, earned, earnedClass }: { mark: string; name: s
       <span className={`font-outfit text-[10px] leading-tight text-center ${earned ? "text-ink-700 font-medium" : "text-ink-400"}`}>
         {name}
       </span>
-      <span className="sr-only">{earned ? "獲得済み" : "未獲得"}</span>
+      <span className="sr-only">{earnedLabel}</span>
     </li>
   );
 }
@@ -52,6 +55,9 @@ export default async function ImpactPage() {
   const supabase = createClient();
   const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
+
+  const lang = await getLang();
+  const t = pickText(lang);
 
   const now = new Date();
   const thisMonth = getYearMonthJst(now);
@@ -122,11 +128,11 @@ export default async function ImpactPage() {
     { conditionType: "monthly_first_training", value: 1, mark: "Trn",  name: "Training", earnedClass: "bg-event-training" },
     { conditionType: "monthly_first_boxing",   value: 1, mark: "Box",  name: "Boxing",   earnedClass: "bg-event-boxing" },
     { conditionType: "monthly_first_pilates",  value: 1, mark: "Pil",  name: "Pilates",  earnedClass: "bg-event-pilates" },
-    { conditionType: "monthly_event_count",    value: 3, mark: "×3",   name: "3回参加",  earnedClass: "bg-sage-600" },
-    { conditionType: "monthly_event_count",    value: 5, mark: "×5",   name: "5回参加",  earnedClass: "bg-sage-600" },
-    { conditionType: "monthly_referral_count", value: 1, mark: "1人",  name: "1人招待",  earnedClass: "bg-ink-500" },
-    { conditionType: "monthly_referral_count", value: 3, mark: "3人",  name: "3人招待",  earnedClass: "bg-ink-500" },
-    { conditionType: "monthly_referral_count", value: 5, mark: "5人",  name: "5人招待",  earnedClass: "bg-ink-500" },
+    { conditionType: "monthly_event_count",    value: 3, mark: "×3",   name: t("3回参加", "3 events"),  earnedClass: "bg-sage-600" },
+    { conditionType: "monthly_event_count",    value: 5, mark: "×5",   name: t("5回参加", "5 events"),  earnedClass: "bg-sage-600" },
+    { conditionType: "monthly_referral_count", value: 1, mark: t("1人", "1"),  name: t("1人招待", "1 friend"),  earnedClass: "bg-ink-500" },
+    { conditionType: "monthly_referral_count", value: 3, mark: t("3人", "3"),  name: t("3人招待", "3 friends"),  earnedClass: "bg-ink-500" },
+    { conditionType: "monthly_referral_count", value: 5, mark: t("5人", "5"),  name: t("5人招待", "5 friends"),  earnedClass: "bg-ink-500" },
   ];
 
   // ---- 今月獲得したバッジの数とボーナス（3個:100pt / 5個:200pt / 8個:300pt / 10個:400pt、最高ティアのみ翌月1日に付与。src/lib/points.ts と合わせる） ----
@@ -140,11 +146,11 @@ export default async function ImpactPage() {
     { count: 10, points: 400 },
   ];
   const BONUS_SLOTS = 10;
-  const nextBonusTier = BADGE_BONUS_TIERS.find((t) => earnedBadgeCount < t.count) ?? null;
-  const achievedBonusTier = [...BADGE_BONUS_TIERS].reverse().find((t) => earnedBadgeCount >= t.count) ?? null;
+  const nextBonusTier = BADGE_BONUS_TIERS.find((tier) => earnedBadgeCount < tier.count) ?? null;
+  const achievedBonusTier = [...BADGE_BONUS_TIERS].reverse().find((tier) => earnedBadgeCount >= tier.count) ?? null;
   const bonusSlots = Array.from({ length: BONUS_SLOTS }, (_, i) => ({
     filled: i < earnedBadgeCount,
-    tier: BADGE_BONUS_TIERS.find((t) => t.count === i + 1) ?? null,
+    tier: BADGE_BONUS_TIERS.find((tier) => tier.count === i + 1) ?? null,
   }));
 
   // ---- 年輪：次のランクへの進み具合 ----
@@ -152,40 +158,42 @@ export default async function ImpactPage() {
     ? (totalCount - currentRank.minCount) / Math.max(nextRank.minCount - currentRank.minCount, 1)
     : 1;
   const month = getJstParts(now).month;
+  const badgeHeading = t(`${month}月のバッジ`, `${monthName(month)} badges`);
 
   return (
-    <main className="relative min-h-screen app-bg flex flex-col">
-      <Header />
+    <main lang={lang} className="relative min-h-screen app-bg flex flex-col">
+      <Header lang={lang} />
 
       <div className="w-full max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-5">
 
         {/* 年輪：ランクと累計参加 */}
-        <section aria-label="あなたの年輪" className="bg-sage-600 text-white -mx-4 sm:mx-0 px-4 py-4 sm:px-8 sm:py-6 overflow-hidden animate-fade-up animate-delay-100">
+        <section aria-label={t("あなたの年輪", "Your growth rings")} className="bg-sage-600 text-white -mx-4 sm:mx-0 px-4 py-4 sm:px-8 sm:py-6 overflow-hidden animate-fade-up animate-delay-100">
           {/* スマホも横並びにして高さを詰める（2026-10-24、高いとの指摘で縦並びから変更） */}
           <div className="flex items-center gap-4 sm:gap-8">
-            <GrowthRings level={currentRank.level} progress={rankProgress} />
+            <GrowthRings lang={lang} level={currentRank.level} progress={rankProgress} />
             <div className="min-w-0 flex-1 flex flex-col gap-2 sm:gap-2.5 text-left">
               <div>
-                <p className="font-outfit text-xs text-white/80">いまのランク</p>
+                <p className="font-outfit text-xs text-white/80">{t("いまのランク", "Current rank")}</p>
                 <p className="font-outfit text-2xl font-semibold leading-tight">
                   {currentRank.nameEn}
-                  <span className="text-base font-normal text-white/80 ml-1.5">{currentRank.nameJa}</span>
+                  {lang === "ja" && <span className="text-base font-normal text-white/80 ml-1.5">{currentRank.nameJa}</span>}
                 </p>
               </div>
               <div className="flex items-end gap-2">
                 <span className="font-bebas text-5xl sm:text-6xl leading-[0.8]">{totalCount}</span>
-                <span className="font-outfit text-sm pb-1">回、体を動かしました</span>
+                <span className="font-outfit text-sm pb-1">{t("回、体を動かしました", totalCount === 1 ? "event attended" : "events attended")}</span>
               </div>
               <p className="font-dm text-sm text-white">
                 {nextRank && countToNext !== null && countToNext > 0
-                  ? `あと${countToNext}回で ${nextRank.nameEn}（${nextRank.nameJa}）`
-                  : "最高ランクに到達しています"}
+                  ? t(`あと${countToNext}回で ${nextRank.nameEn}（${nextRank.nameJa}）`, `${countToNext} more to reach ${nextRank.nameEn}`)
+                  : t("最高ランクに到達しています", "You have reached the highest rank")}
               </p>
               <div className="flex items-center gap-4 pt-1">
                 <span className="font-outfit text-sm bg-white/15 rounded-full px-3 py-1">
                   <span className="font-semibold">{profile?.points ?? 0}</span> pt
                 </span>
                 <RankGuideModal
+                  lang={lang}
                   currentLevel={currentRank.level}
                   triggerClassName="font-dm text-xs text-white underline underline-offset-2 hover:text-sage-50 transition"
                 />
@@ -195,8 +203,8 @@ export default async function ImpactPage() {
         </section>
 
         {/* 今月のバッジ：スタンプカード */}
-        <section aria-label={`${month}月のバッジ`} className="bg-white -mx-4 sm:mx-0 px-4 py-5 sm:px-7 animate-fade-up animate-delay-200">
-          <h2 className="font-outfit font-semibold text-base text-ink-700 mb-4">{month}月のバッジ</h2>
+        <section aria-label={badgeHeading} className="bg-white -mx-4 sm:mx-0 px-4 py-5 sm:px-7 animate-fade-up animate-delay-200">
+          <h2 className="font-outfit font-semibold text-base text-ink-700 mb-4">{badgeHeading}</h2>
 
           <ul className="grid grid-cols-5 gap-x-2 gap-y-4">
             {STAMPS.map((s) => (
@@ -205,6 +213,7 @@ export default async function ImpactPage() {
                 mark={s.mark}
                 name={s.name}
                 earned={isEarned(s.conditionType, s.value)}
+                earnedLabel={isEarned(s.conditionType, s.value) ? t("獲得済み", "Earned") : t("未獲得", "Not earned yet")}
                 earnedClass={s.earnedClass}
               />
             ))}
@@ -213,14 +222,14 @@ export default async function ImpactPage() {
           {/* バッジボーナス：10マスの目盛り（3・5・8・10個目にボーナス） */}
           <div className="mt-6 pt-5 border-t border-base-200">
             <div className="flex items-baseline justify-between mb-2">
-              <p className="font-outfit text-sm font-medium text-ink-700">バッジボーナス</p>
+              <p className="font-outfit text-sm font-medium text-ink-700">{t("バッジボーナス", "Badge bonus")}</p>
               <p className="font-dm text-xs text-ink-400">
                 {nextBonusTier
-                  ? `あと${nextBonusTier.count - earnedBadgeCount}個で${nextBonusTier.points}pt`
-                  : `${achievedBonusTier?.points}pt 確定`}
+                  ? t(`あと${nextBonusTier.count - earnedBadgeCount}個で${nextBonusTier.points}pt`, `${nextBonusTier.count - earnedBadgeCount} more for ${nextBonusTier.points}pt`)
+                  : t(`${achievedBonusTier?.points}pt 確定`, `${achievedBonusTier?.points}pt earned`)}
               </p>
             </div>
-            <ol className="grid grid-cols-10 gap-1" aria-label={`今月の獲得バッジ ${earnedBadgeCount}個`}>
+            <ol className="grid grid-cols-10 gap-1" aria-label={t(`今月の獲得バッジ ${earnedBadgeCount}個`, `Badges earned this month: ${earnedBadgeCount}`)}>
               {bonusSlots.map((slot, i) => (
                 <li key={i} className="flex flex-col items-center gap-1">
                   <span className={`h-2.5 w-full ${slot.filled ? "bg-sage-600" : "bg-base-200"}`} />
@@ -230,32 +239,32 @@ export default async function ImpactPage() {
                 </li>
               ))}
             </ol>
-            <p className="font-dm text-xs text-ink-400 mt-1">獲得したバッジの数に応じて、翌月1日にポイントが届きます</p>
+            <p className="font-dm text-xs text-ink-400 mt-1">{t("獲得したバッジの数に応じて、翌月1日にポイントが届きます", "Bonus points for your badges arrive on the 1st of next month")}</p>
           </div>
         </section>
 
         {/* あなたから広がった幸せ・招待 */}
-        <section aria-label="あなたから広がった幸せ" className="bg-white -mx-4 sm:mx-0 px-4 py-5 sm:px-7 animate-fade-up">
+        <section aria-label={t("あなたから広がった幸せ", "Happiness you have spread")} className="bg-white -mx-4 sm:mx-0 px-4 py-5 sm:px-7 animate-fade-up">
           <div className="flex items-center gap-4">
-            <ReachRipple count={referralReach} />
+            <ReachRipple lang={lang} count={referralReach} />
             <div className="min-w-0">
               <p className="font-bebas text-6xl leading-[0.85] text-sage-600">{referralReach}</p>
               <p className="font-outfit text-sm font-medium text-ink-700 mt-1">
-                あなたから広がった<span className="inline-block">幸せの数</span>
+                {t(<>あなたから広がった<span className="inline-block">幸せの数</span></>, "People you have shared happiness with")}
               </p>
               <p className="font-dm text-xs text-ink-400 mt-1">
-                {referralReach > 0 ? "あなたが誘った人と、その先に広がった人です" : "最初の1人を誘ってみませんか"}
+                {referralReach > 0 ? t("あなたが誘った人と、その先に広がった人です", "Friends you invited, and the friends they invited") : t("最初の1人を誘ってみませんか", "Why not invite your first friend?")}
               </p>
             </div>
           </div>
 
           <div className="mt-5 pt-5 border-t border-base-200">
-            <p className="font-outfit font-semibold text-base text-ink-700">大切な人を、新しい日常へ</p>
+            <p className="font-outfit font-semibold text-base text-ink-700">{t("大切な人を、新しい日常へ", "Bring someone you care about")}</p>
             <ol className="mt-3 space-y-2">
               {[
-                "あなたの紹介リンクを友達に送る",
-                "友達がリンクから登録し、初めてのイベントにチェックイン",
-                "あなたと友達に、それぞれ200ptが届く",
+                t("あなたの紹介リンクを友達に送る", "Send your invite link to a friend"),
+                t("友達がリンクから登録し、初めてのイベントにチェックイン", "Your friend signs up with the link and checks in to their first event"),
+                t("あなたと友達に、それぞれ200ptが届く", "You and your friend each receive 200pt"),
               ].map((step, i) => (
                 <li key={step} className="flex items-start gap-2.5 font-dm text-sm text-ink-500">
                   <span className="w-5 h-5 shrink-0 rounded-full bg-sage-100 text-ink-700 font-outfit text-xs font-semibold flex items-center justify-center mt-px">
@@ -266,18 +275,18 @@ export default async function ImpactPage() {
               ))}
             </ol>
             <div className="mt-4 flex items-center justify-between gap-3 bg-base-100 px-4 py-3">
-              <span className="font-dm text-xs text-ink-400">あなたの紹介コード</span>
+              <span className="font-dm text-xs text-ink-400">{t("あなたの紹介コード", "Your referral code")}</span>
               <span className="font-outfit font-semibold text-lg text-ink-700 tracking-widest">{profile?.referral_code}</span>
             </div>
             <div className="mt-3">
-              <ReferralShare referralUrl={referralUrl} code={profile?.referral_code ?? ""} />
+              <ReferralShare lang={lang} referralUrl={referralUrl} code={profile?.referral_code ?? ""} />
             </div>
           </div>
         </section>
 
       </div>
-      <AppFooter />
-      <BottomNav />
+      <AppFooter lang={lang} />
+      <BottomNav lang={lang} />
     </main>
   );
 }

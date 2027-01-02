@@ -15,6 +15,8 @@ import ProfileCard from "@/components/ProfileCard";
 import RefreshAt from "@/components/RefreshAt";
 import RankUpModal from "./RankUpModal";
 import { getJstParts } from "@/lib/date";
+import { getLang } from "@/lib/getLang";
+import { pickText } from "@/lib/lang";
 
 const MOCK_PROFILE = { name: "Tsubasa Yamamoto", points: 120, created_at: "2026-01-15T00:00:00Z" };
 
@@ -22,6 +24,9 @@ export default async function HomePage() {
   const supabase = createClient();
   const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
+
+  const lang = await getLang();
+  const t = pickText(lang);
 
   const now = new Date().toISOString();
 
@@ -96,15 +101,16 @@ export default async function HomePage() {
   const showRankUpModal = (profile.rank_level ?? 1) > rankNotifiedLevel && rankNotifiedLevel > 0;
 
   return (
-    <main className="relative min-h-screen app-bg flex flex-col">
-      {showRankUpModal && <RankUpModal rank={currentRank} />}
+    <main lang={lang} className="relative min-h-screen app-bg flex flex-col">
+      {showRankUpModal && <RankUpModal lang={lang} rank={currentRank} />}
       <RefreshAt at={nextEndMs ? new Date(nextEndMs).toISOString() : null} />
-      <Header />
+      <Header lang={lang} />
 
       <div className="w-full max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-5">
 
         {/* プロフィールカード */}
         <ProfileCard
+          lang={lang}
           className="animate-fade-up animate-delay-100"
           memberSince={memberSince}
           displayName={profile.nickname || profile.name_roman || profile.name || "User"}
@@ -118,43 +124,43 @@ export default async function HomePage() {
         {/* 予約済みイベント */}
         {upcomingBookings.length > 0 && (
           <div className="animate-fade-up animate-delay-200">
-            <h2 className="mb-3 font-zenkaku text-base font-bold text-ink-700 tracking-wide">予約済みイベント</h2>
+            <h2 className="mb-3 font-zenkaku text-base font-bold text-ink-700 tracking-wide">{t("予約済みイベント", "Your bookings")}</h2>
             <div className="space-y-3">
               {shownBookings.map((booking) => (
-                <EventCard key={booking.id} event={booking.events} href={`/events/${booking.event_id}`} />
+                <EventCard key={booking.id} lang={lang} event={booking.events} href={`/events/${booking.event_id}`} />
               ))}
             </div>
             {hiddenBookings.length > 0 && (
-              <ShowMoreLink href="/bookings" label={`ほか${hiddenBookings.length}件の予約を見る`} />
+              <ShowMoreLink href="/bookings" label={t(`ほか${hiddenBookings.length}件の予約を見る`, `View ${hiddenBookings.length} more`)} />
             )}
           </div>
         )}
 
         {/* 次回イベント */}
         <div className="animate-fade-up animate-delay-200">
-          <h2 className="mb-3 font-zenkaku text-base font-bold text-ink-700 tracking-wide">直近のイベント</h2>
+          <h2 className="mb-3 font-zenkaku text-base font-bold text-ink-700 tracking-wide">{t("直近のイベント", "Upcoming events")}</h2>
           {nextEvents.length > 0 ? (
             <>
               <div className="space-y-3">
                 {shownEvents.map((event) => (
-                  <EventCard key={event.id} event={event} href={`/events/${event.id}`} />
+                  <EventCard key={event.id} lang={lang} event={event} href={`/events/${event.id}`} />
                 ))}
               </div>
               {hiddenEvents.length > 0 && (
-                <ShowMoreLink href="/events" label={`ほか${hiddenEvents.length}件のイベントを見る`} />
+                <ShowMoreLink href="/events" label={t(`ほか${hiddenEvents.length}件のイベントを見る`, `View ${hiddenEvents.length} more`)} />
               )}
             </>
           ) : (
             <div className="bg-white -mx-4 sm:mx-0 p-6 text-center">
-              <p className="font-dm text-sm text-ink-300">現在開催予定のイベントはありません</p>
+              <p className="font-dm text-sm text-ink-300">{t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
             </div>
           )}
         </div>
 
       </div>
 
-      <AppFooter />
-      <BottomNav />
+      <AppFooter lang={lang} />
+      <BottomNav lang={lang} />
     </main>
   );
 }

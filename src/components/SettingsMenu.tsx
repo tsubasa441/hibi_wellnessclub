@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import * as Sentry from "@sentry/nextjs";
 import PasswordInput from "@/components/PasswordInput";
 import { pickText, type Lang } from "@/lib/lang";
-import { translateSettingsMessage } from "@/lib/settingsMessages";
+import { translateMessage } from "@/lib/appMessages";
 import { validatePasswordFormat } from "@/lib/passwordPolicy";
 import { passwordUpdateErrorMessage } from "@/lib/passwordUpdateError";
 import { inputClass, labelClass } from "@/lib/authStyles";
@@ -30,7 +30,7 @@ export default function SettingsMenu({ lang, nickname, email, savedCard }: Props
   const router = useRouter();
   const t = pickText(lang);
   // エラーは日本語のまま保持し、表示するときに訳す（言語を切り替えても追従する）
-  const tr = (message: string | null) => message && translateSettingsMessage(lang, message);
+  const tr = (message: string | null) => message && translateMessage(lang, message);
   const [currentNickname, setCurrentNickname] = useState(nickname);
   const [editingNickname, setEditingNickname] = useState(false);
   const [nicknameInput, setNicknameInput] = useState(nickname);

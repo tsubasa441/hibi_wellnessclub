@@ -8,9 +8,9 @@ import { pickText, type Lang } from "@/lib/lang";
 import { createClient } from "@/lib/supabase/client";
 
 // 設定（ニックネーム・パスワード・カード・ログアウト・退会）は 2026-10-16 にマイページ（/mypage）へ移設
-// lang を渡した画面（マイページ）だけ、言語の切り替えを出す
-export default function Header({ lang }: { lang?: Lang }) {
-  const t = pickText(lang ?? "ja");
+// ログイン後の全画面で共通。右側に「JA / EN」の切り替え（2027-01-02、依頼者の指定で全画面を統一）
+export default function Header({ lang }: { lang: Lang }) {
+  const t = pickText(lang);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function Header({ lang }: { lang?: Lang }) {
               {t("管理画面", "Admin")}
             </Link>
           )}
-          {lang && <LangSwitch lang={lang} plain />}
+          <LangSwitch lang={lang} plain />
         </div>
       </div>
     </header>

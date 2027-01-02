@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
+import { getLang } from "@/lib/getLang";
+import { pickText } from "@/lib/lang";
 import AppFooter from "@/components/AppFooter";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
@@ -8,6 +10,8 @@ import EventCard from "@/components/EventCard";
 import ReserveTabs from "@/components/ReserveTabs";
 
 export default async function EventsPage() {
+  const lang = await getLang();
+  const t = pickText(lang);
   const supabase = createClient();
   const now = new Date().toISOString();
   const { data: events } = await supabase
@@ -18,28 +22,28 @@ export default async function EventsPage() {
     .order("start_at", { ascending: true });
 
   return (
-    <main className="relative min-h-screen app-bg flex flex-col">
-      <Header />
+    <main lang={lang} className="relative min-h-screen app-bg flex flex-col">
+      <Header lang={lang} />
 
       <div className="w-full max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6">
-          <ReserveTabs active="events" />
+          <ReserveTabs lang={lang} active="events" />
         </div>
 
         {events && events.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-fade-up animate-delay-200">
             {events.map((event) => (
-              <EventCard key={event.id} event={event} href={`/events/${event.id}`} />
+              <EventCard key={event.id} lang={lang} event={event} href={`/events/${event.id}`} />
             ))}
           </div>
         ) : (
           <div className="text-center py-20 text-ink-300">
-            <p className="font-noto">現在開催予定のイベントはありません</p>
+            <p className="font-noto">{t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
           </div>
         )}
       </div>
-      <AppFooter />
-      <BottomNav />
+      <AppFooter lang={lang} />
+      <BottomNav lang={lang} />
     </main>
   );
 }

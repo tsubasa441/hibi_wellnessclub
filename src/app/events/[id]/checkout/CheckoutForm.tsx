@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { translateMessage } from "@/lib/appMessages";
+import { pickText, type Lang } from "@/lib/lang";
 import { useSquareCard, chargeAndStoreVerification } from "@/lib/useSquareCard";
 
 type Event = { id: string; title: string; price: number };
@@ -12,6 +14,7 @@ type SavedCard = { brand: string | null; last4: string | null; expMonth: number 
 type OptionSelectionPayload = { optionId: string; values: string[] };
 
 export default function CheckoutForm({
+  lang,
   event,
   userId,
   locationId,
@@ -19,6 +22,7 @@ export default function CheckoutForm({
   savedCard = null,
   optionSelections = [],
 }: {
+  lang: Lang;
   event: Event;
   userId: string;
   locationId: string;
@@ -27,6 +31,7 @@ export default function CheckoutForm({
   optionSelections?: OptionSelectionPayload[];
 }) {
   const router = useRouter();
+  const t = pickText(lang);
   const [method, setMethod] = useState<PaymentMethod>("square");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,14 +105,14 @@ export default function CheckoutForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <p className="font-outfit text-sm font-medium text-ink-700 mb-3">お支払い方法を選択</p>
+        <p className="font-outfit text-sm font-medium text-ink-700 mb-3">{t("お支払い方法を選択", "Choose a payment method")}</p>
         <div className="space-y-3">
           <label className={`block p-4 border-2 cursor-pointer transition ${method === "square" ? "border-ink-500 bg-sage-100" : "border-base-200 bg-white"}`}>
             <span className="flex items-center gap-4">
               <input type="radio" name="method" value="square" checked={method === "square"} onChange={() => setMethod("square")} className="accent-ink-500" />
               <span>
-                <span className="block font-outfit font-medium text-sm text-ink-700">クレジットカード</span>
-                <span className="block font-dm text-xs text-ink-300">Square で安全に決済</span>
+                <span className="block font-outfit font-medium text-sm text-ink-700">{t("クレジットカード", "Credit card")}</span>
+                <span className="block font-dm text-xs text-ink-300">{t("Square で安全に決済", "Secure payment with Square")}</span>
               </span>
             </span>
             {/* Square の規定：ロゴの周囲に最低 40px の余白（高さ 18 + 上下 40 + 枠線 2 = 100） */}
@@ -121,7 +126,7 @@ export default function CheckoutForm({
               <input type="radio" name="method" value="paypay" checked={method === "paypay"} onChange={() => setMethod("paypay")} className="accent-ink-500" />
               <span>
                 <span className="block font-outfit font-medium text-sm text-ink-700">PayPay</span>
-                <span className="block font-dm text-xs text-ink-300">PayPay アプリで決済</span>
+                <span className="block font-dm text-xs text-ink-300">{t("PayPay アプリで決済", "Pay with the PayPay app")}</span>
               </span>
             </span>
             <span className="mt-3 h-[100px] bg-white border border-base-200 flex items-center justify-center">
@@ -134,8 +139,8 @@ export default function CheckoutForm({
       {event.price > 0 && pointsBalance > 0 && (
         <div className="bg-white border border-base-200 p-4">
           <div className="flex items-center justify-between mb-2">
-            <p className="font-outfit text-xs font-medium text-ink-700">ポイントを使う</p>
-            <p className="font-dm text-xs text-ink-300">保有 {pointsBalance.toLocaleString()}pt</p>
+            <p className="font-outfit text-xs font-medium text-ink-700">{t("ポイントを使う", "Use points")}</p>
+            <p className="font-dm text-xs text-ink-300">{t("保有", "Balance:")} {pointsBalance.toLocaleString()}pt</p>
           </div>
           <input
             type="number"
@@ -148,24 +153,24 @@ export default function CheckoutForm({
             onBlur={() => setPointsInput(String(pointsToUse))}
             className="w-full border border-base-200 px-3 py-2 font-outfit text-sm text-ink-700"
           />
-          <p className="font-dm text-xs text-ink-300 mt-1">最大 {maxPoints.toLocaleString()}pt まで利用できます（1pt = 1円）</p>
+          <p className="font-dm text-xs text-ink-300 mt-1">{t(`最大 ${maxPoints.toLocaleString()}pt まで利用できます（1pt = 1円）`, `You can use up to ${maxPoints.toLocaleString()}pt (1pt = ¥1)`)}</p>
         </div>
       )}
 
       {event.price > 0 && (
         <div className="bg-base-100 p-4 space-y-1">
           <div className="flex justify-between font-dm text-sm text-ink-500">
-            <span>参加費</span>
+            <span>{t("参加費", "Fee")}</span>
             <span>¥{event.price.toLocaleString()}</span>
           </div>
           {pointsToUse > 0 && (
             <div className="flex justify-between font-dm text-sm text-ink-500">
-              <span>ポイント割引</span>
+              <span>{t("ポイント割引", "Points discount")}</span>
               <span>-¥{pointsToUse.toLocaleString()}</span>
             </div>
           )}
           <div className="flex justify-between font-outfit font-semibold text-ink-700 pt-1 border-t border-base-200">
-            <span>お支払い金額</span>
+            <span>{t("お支払い金額", "Total")}</span>
             <span>¥{discountedAmount.toLocaleString()}</span>
           </div>
         </div>
@@ -174,11 +179,11 @@ export default function CheckoutForm({
       {method === "square" && discountedAmount > 0 && willUseSavedCard && (
         <div className="bg-white border border-base-200 p-4 flex items-center justify-between gap-3">
           <div>
-            <p className="font-outfit text-xs text-ink-300 mb-1">登録済みのカードで支払う</p>
+            <p className="font-outfit text-xs text-ink-300 mb-1">{t("登録済みのカードで支払う", "Pay with your saved card")}</p>
             <p className="font-outfit text-sm font-medium text-ink-700">
-              {savedCard?.brand ?? "カード"} •••• {savedCard?.last4}
+              {savedCard?.brand ?? t("カード", "Card")} •••• {savedCard?.last4}
               <span className="font-dm text-xs text-ink-300 ml-2">
-                有効期限 {String(savedCard?.expMonth).padStart(2, "0")}/{String(savedCard?.expYear).slice(-2)}
+                {t("有効期限", "Expires")} {String(savedCard?.expMonth).padStart(2, "0")}/{String(savedCard?.expYear).slice(-2)}
               </span>
             </p>
           </div>
@@ -187,22 +192,22 @@ export default function CheckoutForm({
             onClick={() => setUseNewCard(true)}
             className="font-outfit text-xs text-sage-600 hover:text-sage-500 transition shrink-0"
           >
-            別のカードを使う
+            {t("別のカードを使う", "Use another card")}
           </button>
         </div>
       )}
 
       {needsCardInput && (
         <div className="bg-white border border-base-200 p-4">
-          <p className="font-outfit text-xs text-ink-300 mb-1">カード情報</p>
+          <p className="font-outfit text-xs text-ink-300 mb-1">{t("カード情報", "Card details")}</p>
           {process.env.NEXT_PUBLIC_SQUARE_ENVIRONMENT !== "production" && (
             <p className="font-dm text-xs text-ink-300 mb-3">
-              テスト環境です。ZIPは「00000」と入力してください
+              {t("テスト環境です。ZIPは「00000」と入力してください", "Test environment. Enter 00000 as the ZIP code.")}
             </p>
           )}
           <div id="card-container" />
           <p className="font-dm text-xs text-ink-300 mt-3">
-            次回以降の支払いのため、このカードは自動的に保存されます。
+            {t("次回以降の支払いのため、このカードは自動的に保存されます。", "This card will be saved automatically for future payments.")}
           </p>
           {savedCard && (
             <button
@@ -210,14 +215,14 @@ export default function CheckoutForm({
               onClick={() => setUseNewCard(false)}
               className="font-outfit text-xs text-sage-600 hover:text-sage-500 transition mt-2"
             >
-              登録済みのカードを使う
+              {t("登録済みのカードを使う", "Use your saved card")}
             </button>
           )}
         </div>
       )}
 
       {(error || cardError) && (
-        <div className="bg-red-50 text-red-600 font-dm text-sm px-4 py-3">{error ?? cardError}</div>
+        <div className="bg-red-50 text-red-600 font-dm text-sm px-4 py-3">{translateMessage(lang, error ?? cardError ?? "")}</div>
       )}
 
       <button
@@ -225,11 +230,15 @@ export default function CheckoutForm({
         disabled={loading}
         className="w-full bg-ink-500 text-white font-outfit font-medium py-4 rounded-md hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60 text-lg"
       >
-        {loading ? "処理中..." : discountedAmount === 0 ? "予約する" : `¥${discountedAmount.toLocaleString()} を支払う`}
+        {loading
+          ? t("処理中...", "Processing...")
+          : discountedAmount === 0
+            ? t("予約する", "Book now")
+            : t(`¥${discountedAmount.toLocaleString()} を支払う`, `Pay ¥${discountedAmount.toLocaleString()}`)}
       </button>
 
       <p className="font-dm text-xs text-ink-300 text-center">
-        支払いボタンを押すと、キャンセルポリシーに同意したものとみなします。
+        {t("支払いボタンを押すと、キャンセルポリシーに同意したものとみなします。", "By pressing the button above, you agree to the cancellation policy.")}
       </p>
     </form>
   );

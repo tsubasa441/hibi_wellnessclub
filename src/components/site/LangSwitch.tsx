@@ -13,7 +13,7 @@ function saveLang(lang: Lang) {
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
 }
 
-// plain は site.css の効かない、ログイン後の画面（マイページ）用の見た目
+// plain は site.css の効かない、ログイン後の画面用の見た目
 export default function LangSwitch({ lang, plain = false }: { lang: Lang; plain?: boolean }) {
   const router = useRouter();
 

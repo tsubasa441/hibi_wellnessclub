@@ -9,14 +9,9 @@ import BookingButton from "./BookingButton";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
 import { getJstParts } from "@/lib/date";
-
-const EVENT_TYPE_LABELS: Record<string, { label: string; color: string }> = {
-  yoga:     { label: "ヨガ",         color: "bg-sage-100 text-ink-700" },
-  training: { label: "トレーニング", color: "bg-sage-100 text-ink-700" },
-  running:  { label: "ランニング",   color: "bg-sage-100 text-ink-700" },
-  boxing:   { label: "ボクシング",   color: "bg-sage-100 text-ink-700" },
-  pilates:  { label: "ピラティス",   color: "bg-sage-100 text-ink-700" },
-};
+import { eventTypeLabel, formatEventDate } from "@/lib/eventLabels";
+import { getLang } from "@/lib/getLang";
+import { pickText, type Lang } from "@/lib/lang";
 
 function fmt12(d: Date): string {
   const { hours: h, minutes } = getJstParts(d);
@@ -26,20 +21,9 @@ function fmt12(d: Date): string {
   return `${h12}:${m} ${ampm}`;
 }
 
-function formatDate(startStr: string, endStr?: string | null): { date: string; time: string } {
-  const d = new Date(startStr);
-  const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
-  const { year: y, month, day: dayNum, dayOfWeek } = getJstParts(d);
-  const m = String(month).padStart(2, "0");
-  const day = String(dayNum).padStart(2, "0");
-  const weekday = DAYS[dayOfWeek];
-  const timeStr = endStr
-    ? `${fmt12(d)} 〜 ${fmt12(new Date(endStr))}`
-    : fmt12(d);
-  return {
-    date: `${y}/${m}/${day}（${weekday}）`,
-    time: timeStr,
-  };
+function formatTimeRange(lang: Lang, startStr: string, endStr?: string | null): string {
+  const start = fmt12(new Date(startStr));
+  return endStr ? `${start} ${lang === "en" ? "–" : "〜"} ${fmt12(new Date(endStr))}` : start;
 }
 
 export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -48,6 +32,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
+
+  const lang = await getLang();
+  const t = pickText(lang);
 
   // bookings の SELECT RLS は本人の行のみ許可のため、他人の予約も含めた残席数は service_role で数える
   const fetchBookedCount = () =>
@@ -83,18 +70,17 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   const remaining = event.capacity - (bookedCount ?? 0);
   const isSoldOut = remaining <= 0;
-  const type = EVENT_TYPE_LABELS[event.event_type] ?? { label: event.event_type, color: "bg-base-100 text-ink-500" };
 
   return (
-    <main className="relative min-h-screen app-bg pb-24">
-      <Header />
+    <main lang={lang} className="relative min-h-screen app-bg pb-24">
+      <Header lang={lang} />
 
       <div className="max-w-2xl mx-auto px-4 py-8 sm:px-6 sm:py-10">
         <div className="bg-white -mx-4 sm:mx-0 overflow-hidden animate-fade-up animate-delay-100">
           {/* Hero */}
           <div className="bg-gradient-to-br from-sage-500 via-sage-400 to-sage-300 px-6 py-5 text-white">
-            <span className={`inline-flex items-center text-xs font-noto font-medium px-3 py-1 rounded-full mb-4 ${type.color}`}>
-              {type.label}
+            <span className="inline-flex items-center text-xs font-noto font-medium px-3 py-1 rounded-full mb-4 bg-sage-100 text-ink-700">
+              {eventTypeLabel(lang, event.event_type)}
             </span>
             <h1 className="font-noto text-2xl font-semibold leading-snug">{event.title}</h1>
           </div>
@@ -103,67 +89,68 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           <div className="px-6 py-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-base-100 p-4">
-                <p className="font-noto text-xs text-ink-400 mb-1">日時</p>
-                <p className="font-noto text-sm font-medium text-ink-700">{formatDate(event.start_at, event.end_at).date}</p>
-                <p className="font-noto text-sm font-medium text-ink-700">{formatDate(event.start_at, event.end_at).time}</p>
+                <p className="font-noto text-xs text-ink-400 mb-1">{t("日時", "Date & time")}</p>
+                <p className="font-noto text-sm font-medium text-ink-700">{formatEventDate(lang, event.start_at)}</p>
+                <p className="font-noto text-sm font-medium text-ink-700">{formatTimeRange(lang, event.start_at, event.end_at)}</p>
               </div>
               <div className="bg-base-100 p-4">
-                <p className="font-noto text-xs text-ink-400 mb-1">場所</p>
+                <p className="font-noto text-xs text-ink-400 mb-1">{t("場所", "Location")}</p>
                 <p className="font-noto text-sm font-medium text-ink-700">{event.location}</p>
               </div>
               <div className="bg-base-100 p-4">
-                <p className="font-noto text-xs text-ink-400 mb-1">参加費</p>
+                <p className="font-noto text-xs text-ink-400 mb-1">{t("参加費", "Fee")}</p>
                 <p className="font-noto text-lg font-bold text-ink-700">
-                  {event.price === 0 ? "無料" : `¥${event.price.toLocaleString()}`}
+                  {event.price === 0 ? t("無料", "Free") : `¥${event.price.toLocaleString()}`}
                 </p>
               </div>
               <div className="bg-base-100 p-4">
-                <p className="font-noto text-xs text-ink-400 mb-1">予約状況</p>
+                <p className="font-noto text-xs text-ink-400 mb-1">{t("予約状況", "Bookings")}</p>
                 <p className={`font-noto text-lg font-bold ${isSoldOut ? "text-red-500" : remaining <= 3 ? "text-amber-600" : "text-ink-700"}`}>
-                  {isSoldOut ? "満席" : `${bookedCount ?? 0} / ${event.capacity} 名`}
+                  {isSoldOut ? t("満席", "Full") : t(`${bookedCount ?? 0} / ${event.capacity} 名`, `${bookedCount ?? 0} / ${event.capacity}`)}
                 </p>
               </div>
             </div>
 
             {event.meeting_place && (
               <div className="bg-base-100 p-4">
-                <p className="font-noto text-xs text-ink-400 mb-1">集合場所</p>
+                <p className="font-noto text-xs text-ink-400 mb-1">{t("集合場所", "Meeting point")}</p>
                 <p className="font-noto text-sm font-medium text-ink-700">{event.meeting_place}</p>
               </div>
             )}
 
             {event.description && (
               <div>
-                <p className="font-noto text-xs text-ink-400 mb-2">イベント詳細</p>
+                <p className="font-noto text-xs text-ink-400 mb-2">{t("イベント詳細", "About this event")}</p>
                 <p className="font-noto text-sm text-ink-500 leading-relaxed">{event.description}</p>
               </div>
             )}
 
             {event.belongings && (
               <div>
-                <p className="font-noto text-xs text-ink-400 mb-2">持ち物</p>
+                <p className="font-noto text-xs text-ink-400 mb-2">{t("持ち物", "What to bring")}</p>
                 <p className="font-noto text-sm text-ink-500 leading-relaxed whitespace-pre-wrap">{event.belongings}</p>
               </div>
             )}
 
             {event.remarks && (
               <div>
-                <p className="font-noto text-xs text-ink-400 mb-2">備考</p>
+                <p className="font-noto text-xs text-ink-400 mb-2">{t("備考", "Notes")}</p>
                 <p className="font-noto text-sm text-ink-500 leading-relaxed whitespace-pre-wrap">{event.remarks}</p>
               </div>
             )}
 
             <div className="bg-base-100 border border-sage-200 p-4 text-sm text-ink-700">
-              <p className="font-noto font-semibold mb-1">キャンセルポリシー</p>
+              <p className="font-noto font-semibold mb-1">{t("キャンセルポリシー", "Cancellation policy")}</p>
               <ul className="font-noto space-y-0.5">
-                <li>・イベント当日までキャンセル可能です</li>
-                <li>・2日前まで：全額返金</li>
-                <li>・前日・当日：返金対象外（キャンセル料100%）。使ったポイントは払い戻し</li>
-                <li>・悪天候等による中止：時期を問わず全額返金</li>
+                <li>{t("・イベント当日までキャンセル可能です", "• You can cancel up to the day of the event")}</li>
+                <li>{t("・2日前まで：全額返金", "• Up to 2 days before: full refund")}</li>
+                <li>{t("・前日・当日：返金対象外（キャンセル料100%）。使ったポイントは払い戻し", "• The day before or the day of the event: no refund (100% cancellation fee). Points you used are returned")}</li>
+                <li>{t("・悪天候等による中止：時期を問わず全額返金", "• If Hibi cancels the event (e.g. bad weather): full refund at any time")}</li>
               </ul>
             </div>
 
             <BookingButton
+              lang={lang}
               event={event}
               user={user}
               userBooking={userBooking}
@@ -174,7 +161,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           </div>
         </div>
       </div>
-      <BottomNav />
+      <BottomNav lang={lang} />
     </main>
   );
 }

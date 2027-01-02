@@ -117,7 +117,7 @@ function NavLink({
   );
 }
 
-export default function BottomNav({ lang = "ja" }: { lang?: Lang }) {
+export default function BottomNav({ lang }: { lang: Lang }) {
   const t = pickText(lang);
   const pathname = usePathname();
   // 切り替えの間は今の画面が残るので、押した反応が見えるよう、押したタブを先に選択中にする（下ナビは画面ごとに作り直される）

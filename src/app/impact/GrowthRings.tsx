@@ -1,4 +1,5 @@
 import { RANKS } from "@/lib/ranks";
+import { pickText, type Lang } from "@/lib/lang";
 import RankIcon from "@/components/RankIcon";
 
 const SIZE = 240;
@@ -8,7 +9,8 @@ const RING_GAP = 10.5;
 
 // ランク（種→大樹）を年輪に見立てる。内側から1本ずつランクに対応し、
 // 到達したランクの輪は塗り、次のランクの輪は進み具合の分だけ白い弧で描く
-export default function GrowthRings({ level, progress }: { level: number; progress: number }) {
+export default function GrowthRings({ level, progress, lang }: { level: number; progress: number; lang: Lang }) {
+  const t = pickText(lang);
   const rings = RANKS.map((rank, i) => {
     const r = INNER_RADIUS + i * RING_GAP;
     return { level: rank.level, r, circumference: 2 * Math.PI * r };
@@ -17,7 +19,7 @@ export default function GrowthRings({ level, progress }: { level: number; progre
 
   return (
     <div className="relative w-[112px] h-[112px] sm:w-[180px] sm:h-[180px] shrink-0">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full h-full" role="img" aria-label={`全${RANKS.length}段階のうち${level}段階目`}>
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full h-full" role="img" aria-label={t(`全${RANKS.length}段階のうち${level}段階目`, `Level ${level} of ${RANKS.length}`)}>
         {rings.map((ring) => {
           const reached = ring.level <= level;
           return (

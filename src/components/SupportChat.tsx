@@ -2,16 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { translateMessage } from "@/lib/appMessages";
+import { pickText, type Lang } from "@/lib/lang";
 import { SUPPORT_MESSAGE_MAX_LENGTH, type SupportMessage } from "@/lib/support";
 
 const REFRESH_MS = 20000;
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleString("ja-JP", {
-    month: "numeric",
+function formatTime(lang: Lang, iso: string) {
+  return new Date(iso).toLocaleString(lang === "en" ? "en-US" : "ja-JP", {
+    month: lang === "en" ? "short" : "numeric",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
     timeZone: "Asia/Tokyo",
   });
 }
@@ -24,11 +27,14 @@ type Props = {
   viewer: "user" | "admin";
   emptyText: string;
   placeholder: string;
+  // 管理画面は日本語のみのため、渡さなければ日本語
+  lang?: Lang;
 };
 
 // お問い合わせのチャット（ユーザーのお問い合わせ画面・管理画面で共通）。
 // 開いている間は20秒ごとに新着を取り直す
-export default function SupportChat({ messages, postUrl, viewer, emptyText, placeholder }: Props) {
+export default function SupportChat({ messages, postUrl, viewer, emptyText, placeholder, lang = "ja" }: Props) {
+  const t = pickText(lang);
   const router = useRouter();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -77,7 +83,7 @@ export default function SupportChat({ messages, postUrl, viewer, emptyText, plac
               <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
                 {!mine && (
                   <p className="font-outfit text-[11px] text-ink-300 mb-1 px-1">
-                    {m.sender === "admin" ? "Hibi 運営" : "ユーザー"}
+                    {m.sender === "admin" ? t("Hibi 運営", "Hibi") : "ユーザー"}
                   </p>
                 )}
                 <div
@@ -87,7 +93,7 @@ export default function SupportChat({ messages, postUrl, viewer, emptyText, plac
                 >
                   {m.body}
                 </div>
-                <p className="font-dm text-[10px] text-ink-300 mt-1 px-1">{formatTime(m.created_at)}</p>
+                <p className="font-dm text-[10px] text-ink-300 mt-1 px-1">{formatTime(lang, m.created_at)}</p>
               </div>
             );
           })
@@ -104,7 +110,7 @@ export default function SupportChat({ messages, postUrl, viewer, emptyText, plac
           placeholder={placeholder}
           className="w-full resize-none bg-transparent font-dm text-sm text-ink-700 placeholder:text-ink-300 focus:outline-none"
         />
-        {error && <p className="font-dm text-xs text-red-500 mt-1">{error}</p>}
+        {error && <p className="font-dm text-xs text-red-500 mt-1">{translateMessage(lang, error)}</p>}
         <div className="flex items-center justify-between mt-2">
           <p className="font-dm text-[11px] text-ink-300">
             {[...text].length} / {SUPPORT_MESSAGE_MAX_LENGTH}
@@ -114,7 +120,7 @@ export default function SupportChat({ messages, postUrl, viewer, emptyText, plac
             disabled={sending || !text.trim()}
             className="bg-ink-500 text-white font-outfit text-sm font-medium px-6 py-2 rounded-md hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-50"
           >
-            {sending ? "送信中..." : "送信する"}
+            {sending ? t("送信中...", "Sending...") : t("送信する", "Send")}
           </button>
         </div>
       </div>

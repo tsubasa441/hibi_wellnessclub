@@ -1,10 +1,13 @@
+import { pickText, type Lang } from "@/lib/lang";
+
 const SIZE = 160;
 const CENTER = SIZE / 2;
 const RING_RADII = [26, 48, 70];
 const MAX_DOTS = 12;
 
 // 「あなたから広がった幸せ」を波紋で描く。中心があなた、点が広がった人（多いときは12個まで）
-export default function ReachRipple({ count }: { count: number }) {
+export default function ReachRipple({ count, lang }: { count: number; lang: Lang }) {
+  const t = pickText(lang);
   const dots = Array.from({ length: Math.min(count, MAX_DOTS) }, (_, i) => {
     // 内側の輪に6人、外側の輪にその先を置く
     const onInner = i < 6;
@@ -16,7 +19,7 @@ export default function ReachRipple({ count }: { count: number }) {
   });
 
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-24 h-24 sm:w-36 sm:h-36 shrink-0" role="img" aria-label={`あなたから広がった人 ${count}人`}>
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-24 h-24 sm:w-36 sm:h-36 shrink-0" role="img" aria-label={t(`あなたから広がった人 ${count}人`, `People reached through you: ${count}`)}>
       {RING_RADII.map((r, i) => (
         <circle
           key={r}

@@ -4,7 +4,7 @@ import { pickText, type Lang } from "@/lib/lang";
 
 // 英語の画面では、リンク先が日本語だけのページだと分かるようにする（公開ページの Footer と同じ）
 const LINKS: { label: string; labelEn: string; href: string }[] = [
-  { label: "よくあるご質問", labelEn: "FAQ (Japanese)", href: "/faq" },
+  { label: "よくあるご質問", labelEn: "FAQ", href: "/faq" },
   { label: "利用規約", labelEn: "Terms (Japanese)", href: "/legal/terms" },
   { label: "プライバシーポリシー", labelEn: "Privacy (Japanese)", href: "/legal/privacy" },
   { label: "特定商取引法に基づく表記", labelEn: "Legal Notice (Japanese)", href: "/legal/tokushoho" },
@@ -12,7 +12,7 @@ const LINKS: { label: string; labelEn: string; href: string }[] = [
 
 // ログイン後の画面（ホーム・イベント一覧・インパクト・マイページ）の最下部に置くフッター。
 // 親の main を flex-col にして mt-auto で下端に寄せ、固定の下ナビに隠れないよう下に余白を取る（2026-10-24、依頼者の指定）
-export default function AppFooter({ lang = "ja" }: { lang?: Lang }) {
+export default function AppFooter({ lang }: { lang: Lang }) {
   const t = pickText(lang);
   return (
     // 色はトップ・法定ページの Footer と同じ（bg-ink-700・白文字・白いロゴ。2026-10-24、依頼者の指定）

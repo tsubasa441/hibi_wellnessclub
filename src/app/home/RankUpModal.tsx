@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import RankIcon from "@/components/RankIcon";
+import { pickText, type Lang } from "@/lib/lang";
 import type { Rank } from "@/lib/ranks";
 
-export default function RankUpModal({ rank }: { rank: Rank }) {
+export default function RankUpModal({ rank, lang }: { rank: Rank; lang: Lang }) {
+  const t = pickText(lang);
   const router = useRouter();
   const [dismissing, setDismissing] = useState(false);
 
@@ -27,10 +29,10 @@ export default function RankUpModal({ rank }: { rank: Rank }) {
         </div>
 
         <p className="font-cormorant text-3xl font-semibold text-ink-700 tracking-wide">{rank.nameEn}</p>
-        <p className="font-outfit text-sm text-ink-300 mt-1 mb-3">{rank.nameJa}</p>
+        <p className="font-outfit text-sm text-ink-300 mt-1 mb-3">{lang === "ja" && rank.nameJa}</p>
 
         <p className="font-dm text-sm text-ink-500 leading-relaxed mb-8">
-          {rank.minCount}回の参加を達成しました。<br />これからも続けましょう。
+          {t(`${rank.minCount}回の参加を達成しました。`, `You have attended ${rank.minCount} events.`)}<br />{t("これからも続けましょう。", "Keep it up!")}
         </p>
 
         <button
@@ -38,7 +40,7 @@ export default function RankUpModal({ rank }: { rank: Rank }) {
           disabled={dismissing}
           className="w-full nm-btn-primary text-white font-outfit font-medium py-3 disabled:opacity-40"
         >
-          ホームに戻る
+          {t("ホームに戻る", "Back to home")}
         </button>
       </div>
     </div>

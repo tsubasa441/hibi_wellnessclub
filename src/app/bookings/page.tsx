@@ -10,21 +10,23 @@ import RefreshAt from "@/components/RefreshAt";
 import CancelButton from "@/app/home/CancelButton";
 import CheckInButton from "./CheckInButton";
 import { getJstParts } from "@/lib/date";
+import { eventTypeLabel, formatEventDate } from "@/lib/eventLabels";
+import { getLang } from "@/lib/getLang";
+import { pickText } from "@/lib/lang";
 import { reconcilePendingPayPayBookings } from "@/lib/paypayReconcile";
 
-function formatDateTime(iso: string) {
-  const DAYS = ["日", "月", "火", "水", "木", "金", "土"];
-  const { year: y, month, day: dayNum, hours: h, minutes: mi, dayOfWeek } = getJstParts(new Date(iso));
-  const mo = String(month).padStart(2, "0");
-  const day = String(dayNum).padStart(2, "0");
-  const min = String(mi).padStart(2, "0");
-  return `${y}/${mo}/${day}（${DAYS[dayOfWeek]}） ${h % 12 || 12}:${min} ${h < 12 ? "AM" : "PM"}`;
+function formatTime12(iso: string) {
+  const { hours: h, minutes } = getJstParts(new Date(iso));
+  return `${h % 12 || 12}:${String(minutes).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
 export default async function BookingsPage() {
   const supabase = createClient();
   const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
+
+  const lang = await getLang();
+  const t = pickText(lang);
 
   type EventInfo = { title: string; start_at: string; end_at: string | null; location: string; event_type: string };
   type BookingRaw = {
@@ -69,22 +71,22 @@ export default async function BookingsPage() {
   const nextEndMs = bookings.length > 0 ? Math.min(...bookings.map((b) => eventEndMs(b.events))) : null;
 
   return (
-    <main className="relative min-h-screen app-bg pb-24">
+    <main lang={lang} className="relative min-h-screen app-bg pb-24">
       <RefreshAt at={nextEndMs ? new Date(nextEndMs).toISOString() : null} />
-      <Header />
+      <Header lang={lang} />
 
       <div className="max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6">
-          <ReserveTabs active="bookings" />
+          <ReserveTabs lang={lang} active="bookings" />
         </div>
         {bookings.length === 0 ? (
           <div className="bg-white -mx-4 sm:mx-0 p-8 text-center">
-            <p className="font-dm text-sm text-ink-300 mb-4">予約中のイベントはありません</p>
+            <p className="font-dm text-sm text-ink-300 mb-4">{t("予約中のイベントはありません", "You have no bookings.")}</p>
             <Link
               href="/events"
               className="inline-block font-outfit text-sm font-medium text-white bg-ink-500 px-6 py-2.5 rounded-md hover:bg-base-200 hover:text-ink-700 transition"
             >
-              イベントを探す
+              {t("イベントを探す", "Find events")}
             </Link>
           </div>
         ) : (
@@ -97,21 +99,22 @@ export default async function BookingsPage() {
               return (
                 <div key={booking.id} className="bg-white -mx-4 sm:mx-0 p-4 sm:px-5">
                   <Link href={`/events/${booking.event_id}`} className="flex items-start gap-3">
-                    <EventTypeIcon type={booking.events.event_type} />
+                    <EventTypeIcon type={booking.events.event_type} label={eventTypeLabel(lang, booking.events.event_type)} />
                     <div className="min-w-0">
                       <p className="font-outfit font-semibold text-sm text-ink-700">{booking.events.title}</p>
-                      <p className="font-dm text-xs text-ink-300 mt-1">{formatDateTime(booking.events.start_at)}</p>
+                      <p className="font-dm text-xs text-ink-300 mt-1">{formatEventDate(lang, booking.events.start_at)} {formatTime12(booking.events.start_at)}</p>
                       <p className="font-dm text-xs text-ink-300">{booking.events.location}</p>
                     </div>
                   </Link>
                   <div className="mt-3 pt-3 border-t border-base-200 flex items-start justify-between gap-3">
                     <CheckInButton
+                      lang={lang}
                       bookingId={booking.id}
                       startAt={booking.events.start_at}
                       endAt={booking.events.end_at}
                       checkedInAt={booking.checked_in_at}
                     />
-                    <CancelButton bookingId={booking.id} refundable={refundable} />
+                    <CancelButton lang={lang} bookingId={booking.id} refundable={refundable} />
                   </div>
                 </div>
               );
@@ -120,7 +123,7 @@ export default async function BookingsPage() {
         )}
       </div>
 
-      <BottomNav />
+      <BottomNav lang={lang} />
     </main>
   );
 }

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import EventOptionFields, { EventOption } from "./EventOptionFields";
 import Toast from "@/components/Toast";
+import { translateMessage } from "@/lib/appMessages";
+import { pickText, type Lang } from "@/lib/lang";
 
 type Event = { id: string; price: number; title: string };
 type User = { id: string };
@@ -11,6 +13,7 @@ type OptionSelectionSnapshot = { option_id: string; label: string; values: strin
 type Booking = { id: string; option_selections?: OptionSelectionSnapshot[] | null } | null;
 
 export default function BookingButton({
+  lang,
   event,
   user,
   userBooking,
@@ -18,6 +21,7 @@ export default function BookingButton({
   isWaitlisted = false,
   options = [],
 }: {
+  lang: Lang;
   event: Event;
   user: User;
   userBooking: Booking;
@@ -26,6 +30,7 @@ export default function BookingButton({
   options?: EventOption[];
 }) {
   const router = useRouter();
+  const t = pickText(lang);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +58,12 @@ export default function BookingButton({
 
   async function handleCancel() {
     if (!userBooking) return;
-    if (!confirm("予約をキャンセルしますか？\n\n2日前までのキャンセルは全額返金、前日・当日は返金対象外です（使ったポイントは払い戻します）。")) return;
+    if (!confirm(
+      t(
+        "予約をキャンセルしますか？\n\n2日前までのキャンセルは全額返金、前日・当日は返金対象外です（使ったポイントは払い戻します）。",
+        "Cancel this booking?\n\nYou will get a full refund if you cancel at least 2 days before the event. There is no refund the day before or on the day (points you used are returned)."
+      )
+    )) return;
     setCancelLoading(true);
     setCancelError(null);
     const res = await fetch(`/api/bookings/${userBooking.id}/cancel`, { method: "POST" });
@@ -71,7 +81,7 @@ export default function BookingButton({
   }
 
   if (cancelled) {
-    return <Toast message="ご予約をキャンセルしました。" />;
+    return <Toast message={t("ご予約をキャンセルしました。", "Your booking has been cancelled.")} />;
   }
 
   if (userBooking) {
@@ -79,28 +89,28 @@ export default function BookingButton({
     return (
       <div className="space-y-3">
         <div className="bg-sage-100 border border-sage-200 p-4 text-center">
-          <p className="font-noto font-semibold text-ink-700">予約済みです</p>
-          <p className="font-noto text-sm text-ink-500 mt-1">このイベントへの参加が確定しています。</p>
+          <p className="font-noto font-semibold text-ink-700">{t("予約済みです", "You are booked")}</p>
+          <p className="font-noto text-sm text-ink-500 mt-1">{t("このイベントへの参加が確定しています。", "Your spot at this event is confirmed.")}</p>
         </div>
         {answered.length > 0 && (
           <div className="bg-base-100 p-4">
-            <p className="font-noto text-xs text-ink-400 mb-1">選択内容</p>
+            <p className="font-noto text-xs text-ink-400 mb-1">{t("選択内容", "Your choices")}</p>
             {answered.map((s) => (
               <p key={s.option_id} className="font-noto text-sm font-medium text-ink-700">
-                {s.label}：{s.values.join("、")}
+                {s.label}{t("：", ": ")}{s.values.join(t("、", ", "))}
               </p>
             ))}
           </div>
         )}
         {cancelError && (
-          <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{cancelError}</div>
+          <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{translateMessage(lang, cancelError)}</div>
         )}
         <button
           onClick={handleCancel}
           disabled={cancelLoading}
           className="w-full border border-ink-300 text-ink-500 font-noto font-medium py-3 rounded-md hover:bg-base-100 transition disabled:opacity-60"
         >
-          {cancelLoading ? "キャンセル中..." : "予約をキャンセルする"}
+          {cancelLoading ? t("キャンセル中...", "Cancelling...") : t("予約をキャンセルする", "Cancel booking")}
         </button>
       </div>
     );
@@ -110,9 +120,9 @@ export default function BookingButton({
     return (
       <div className="space-y-3">
         <button disabled className="w-full bg-base-200 text-ink-300 font-noto font-medium py-3 rounded-md cursor-not-allowed">
-          満席
+          {t("満席", "Full")}
         </button>
-        <WaitlistButton eventId={event.id} isSoldOut isWaitlisted={isWaitlisted} />
+        <WaitlistButton lang={lang} eventId={event.id} isSoldOut isWaitlisted={isWaitlisted} />
       </div>
     );
   }
@@ -156,10 +166,10 @@ export default function BookingButton({
   return (
     <div className="space-y-3">
       {options.length > 0 && (
-        <EventOptionFields options={options} value={selections} onChange={setSelections} />
+        <EventOptionFields lang={lang} options={options} value={selections} onChange={setSelections} />
       )}
       {error && (
-        <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{error}</div>
+        <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{translateMessage(lang, error)}</div>
       )}
       {event.price === 0 ? (
         <button
@@ -167,23 +177,24 @@ export default function BookingButton({
           disabled={loading}
           className="w-full bg-ink-500 text-white font-noto font-medium py-3 rounded-md hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60"
         >
-          {loading ? "予約中..." : "予約する"}
+          {loading ? t("予約中...", "Booking...") : t("予約する", "Book now")}
         </button>
       ) : (
         <button
           onClick={handleGoToCheckout}
           className="w-full text-center bg-ink-500 text-white font-noto font-medium py-3 rounded-md hover:bg-base-200 hover:text-ink-700 transition"
         >
-          予約する
+          {t("予約する", "Book now")}
         </button>
       )}
-      <WaitlistButton eventId={event.id} isSoldOut={false} isWaitlisted={isWaitlisted} />
+      <WaitlistButton lang={lang} eventId={event.id} isSoldOut={false} isWaitlisted={isWaitlisted} />
     </div>
   );
 }
 
 // キャンセル待ち（2026-10-25）。満席のときだけ押せる。登録すると、空きが出たときにメールで知らせる
-function WaitlistButton({ eventId, isSoldOut, isWaitlisted }: { eventId: string; isSoldOut: boolean; isWaitlisted: boolean }) {
+function WaitlistButton({ lang, eventId, isSoldOut, isWaitlisted }: { lang: Lang; eventId: string; isSoldOut: boolean; isWaitlisted: boolean }) {
+  const t = pickText(lang);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,14 +221,14 @@ function WaitlistButton({ eventId, isSoldOut, isWaitlisted }: { eventId: string;
   if (isSoldOut && isWaitlisted) {
     return (
       <div className="space-y-2">
-        <p className="font-noto text-sm text-ink-500 text-center">キャンセル待ち中です。空きが出たらメールでお知らせします。</p>
-        {error && <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{error}</div>}
+        <p className="font-noto text-sm text-ink-500 text-center">{t("キャンセル待ち中です。空きが出たらメールでお知らせします。", "You are on the waitlist. We will email you if a spot opens up.")}</p>
+        {error && <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{translateMessage(lang, error)}</div>}
         <button
           onClick={handleClick}
           disabled={loading}
           className="w-full border border-ink-300 text-ink-500 font-noto font-medium py-3 rounded-md hover:bg-base-100 transition disabled:opacity-60"
         >
-          {loading ? "処理中..." : "キャンセル待ちを取り消す"}
+          {loading ? t("処理中...", "Processing...") : t("キャンセル待ちを取り消す", "Leave the waitlist")}
         </button>
       </div>
     );
@@ -225,7 +236,7 @@ function WaitlistButton({ eventId, isSoldOut, isWaitlisted }: { eventId: string;
 
   return (
     <div className="space-y-2">
-      {error && <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{error}</div>}
+      {error && <div className="bg-red-50 text-red-600 font-noto text-sm px-4 py-3">{translateMessage(lang, error)}</div>}
       <button
         onClick={handleClick}
         disabled={!isSoldOut || loading}
@@ -235,7 +246,7 @@ function WaitlistButton({ eventId, isSoldOut, isWaitlisted }: { eventId: string;
             : "border border-base-200 text-ink-300 cursor-not-allowed"
         }`}
       >
-        {loading ? "処理中..." : "キャンセル待ちをする"}
+        {loading ? t("処理中...", "Processing...") : t("キャンセル待ちをする", "Join the waitlist")}
       </button>
     </div>
   );

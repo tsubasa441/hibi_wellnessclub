@@ -2,14 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { translateMessage } from "@/lib/appMessages";
+import { pickText, type Lang } from "@/lib/lang";
 import { CHECKIN_OPENS_BEFORE_MINUTES, getCheckinWindow } from "@/lib/checkinWindow";
 
 export default function CheckInButton({
+  lang,
   bookingId,
   startAt,
   checkedInAt,
   size = "md",
 }: {
+  lang: Lang;
   bookingId: string;
   startAt: string;
   // 受付時間は開始時刻だけで決まる（開始30分前〜開始15分後）。呼び出し側の互換のため残している
@@ -18,6 +22,7 @@ export default function CheckInButton({
   // "lg" はチェックイン画面（/checkin）用の横幅いっぱいの大きなボタン
   size?: "md" | "lg";
 }) {
+  const t = pickText(lang);
   const lg = size === "lg";
   const router = useRouter();
   const [now, setNow] = useState(() => Date.now());
@@ -35,7 +40,7 @@ export default function CheckInButton({
         <svg width={lg ? 22 : 16} height={lg ? 22 : 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
-        <span className={`font-outfit font-medium ${lg ? "text-base" : "text-xs"}`}>チェックイン済み</span>
+        <span className={`font-outfit font-medium ${lg ? "text-base" : "text-xs"}`}>{t("チェックイン済み", "Checked in")}</span>
       </div>
     );
   }
@@ -61,7 +66,7 @@ export default function CheckInButton({
   return (
     <div className={lg ? "space-y-2 text-center" : "space-y-1.5"}>
       {error && (
-        <p className="font-dm text-xs text-red-500">{error}</p>
+        <p className="font-dm text-xs text-red-500">{translateMessage(lang, error)}</p>
       )}
       <button
         onClick={handleCheckIn}
@@ -72,10 +77,10 @@ export default function CheckInButton({
             : "text-ink-300 bg-base-200 cursor-not-allowed"
         }`}
       >
-        {loading ? "処理中..." : afterEnd ? "受付終了" : "チェックイン"}
+        {loading ? t("処理中...", "Processing...") : afterEnd ? t("受付終了", "Check-in closed") : t("チェックイン", "Check in")}
       </button>
       {beforeStart && (
-        <p className="font-dm text-xs text-ink-300">開始{CHECKIN_OPENS_BEFORE_MINUTES}分前からチェックインできます</p>
+        <p className="font-dm text-xs text-ink-300">{t(`開始${CHECKIN_OPENS_BEFORE_MINUTES}分前からチェックインできます`, `Check-in opens ${CHECKIN_OPENS_BEFORE_MINUTES} minutes before the start`)}</p>
       )}
     </div>
   );
