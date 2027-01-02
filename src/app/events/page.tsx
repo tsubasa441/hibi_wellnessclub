@@ -7,6 +7,7 @@ import AppFooter from "@/components/AppFooter";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
 import EventCard from "@/components/EventCard";
+import { loadFailedText } from "@/components/LoadFailed";
 import ReserveTabs from "@/components/ReserveTabs";
 
 export default async function EventsPage() {
@@ -14,7 +15,7 @@ export default async function EventsPage() {
   const t = pickText(lang);
   const supabase = createClient();
   const now = new Date().toISOString();
-  const { data: events } = await supabase
+  const { data: events, error } = await supabase
     .from("events")
     .select("*")
     .eq("status", "published")
@@ -38,7 +39,7 @@ export default async function EventsPage() {
           </div>
         ) : (
           <div className="text-center py-20 text-ink-300">
-            <p className="font-noto">{t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
+            <p className="font-noto">{error ? loadFailedText(lang) : t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
           </div>
         )}
       </div>

@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import AppFooter from "@/components/AppFooter";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
+import LoadFailed from "@/components/LoadFailed";
 import RankGuideModal from "@/components/RankGuideModal";
 import ReferralShare from "@/app/impact/ReferralShare";
 import GrowthRings from "@/app/impact/GrowthRings";
@@ -83,6 +84,8 @@ export default async function ImpactPage() {
     supabase.from("badges").select("*"),
     countReferralReach(createServiceClient(), user.id),
   ]);
+
+  if (!profile) return <LoadFailed lang={lang} />;
 
   // チェックイン済みの予約のみを「参加」としてカウントする
   const checkedInBookings = (bookings ?? []).filter(
@@ -185,7 +188,7 @@ export default async function ImpactPage() {
               </div>
               <p className="font-dm text-sm text-white">
                 {nextRank && countToNext !== null && countToNext > 0
-                  ? t(`あと${countToNext}回で ${nextRank.nameEn}（${nextRank.nameJa}）`, `${countToNext} more to reach ${nextRank.nameEn}`)
+                  ? t(`あと${countToNext}回で ${nextRank.nameEn}（${nextRank.nameJa}）`, `${countToNext} more ${countToNext === 1 ? "event" : "events"} to reach ${nextRank.nameEn}`)
                   : t("最高ランクに到達しています", "You have reached the highest rank")}
               </p>
               <div className="flex items-center gap-4 pt-1">
@@ -225,7 +228,7 @@ export default async function ImpactPage() {
               <p className="font-outfit text-sm font-medium text-ink-700">{t("バッジボーナス", "Badge bonus")}</p>
               <p className="font-dm text-xs text-ink-400">
                 {nextBonusTier
-                  ? t(`あと${nextBonusTier.count - earnedBadgeCount}個で${nextBonusTier.points}pt`, `${nextBonusTier.count - earnedBadgeCount} more for ${nextBonusTier.points}pt`)
+                  ? t(`あと${nextBonusTier.count - earnedBadgeCount}個で${nextBonusTier.points}pt`, `${nextBonusTier.count - earnedBadgeCount} more ${nextBonusTier.count - earnedBadgeCount === 1 ? "badge" : "badges"} for ${nextBonusTier.points}pt`)
                   : t(`${achievedBonusTier?.points}pt 確定`, `${achievedBonusTier?.points}pt earned`)}
               </p>
             </div>
@@ -259,7 +262,7 @@ export default async function ImpactPage() {
           </div>
 
           <div className="mt-5 pt-5 border-t border-base-200">
-            <p className="font-outfit font-semibold text-base text-ink-700">{t("大切な人を、新しい日常へ", "Bring someone you care about")}</p>
+            <p className="font-outfit font-semibold text-base text-ink-700">{t("大切な人を、新しい日常へ", "Bring along someone you care about")}</p>
             <ol className="mt-3 space-y-2">
               {[
                 t("あなたの紹介リンクを友達に送る", "Send your invite link to a friend"),

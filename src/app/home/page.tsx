@@ -11,14 +11,13 @@ import AppFooter from "@/components/AppFooter";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
 import EventCard from "@/components/EventCard";
+import LoadFailed, { loadFailedText } from "@/components/LoadFailed";
 import ProfileCard from "@/components/ProfileCard";
 import RefreshAt from "@/components/RefreshAt";
 import RankUpModal from "./RankUpModal";
 import { getJstParts } from "@/lib/date";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
-
-const MOCK_PROFILE = { name: "Tsubasa Yamamoto", points: 120, created_at: "2026-01-15T00:00:00Z" };
 
 export default async function HomePage() {
   const supabase = createClient();
@@ -46,7 +45,9 @@ export default async function HomePage() {
       .eq("status", "confirmed"),
   ]);
 
-  const profileRaw = profileRes.data ?? MOCK_PROFILE;
+  const profileRaw = profileRes.data;
+  if (!profileRaw) return <LoadFailed lang={lang} />;
+
   const profile = {
     ...profileRaw,
     name: profileRaw.name ? decrypt(profileRaw.name) : profileRaw.name,
@@ -152,7 +153,7 @@ export default async function HomePage() {
             </>
           ) : (
             <div className="bg-white -mx-4 sm:mx-0 p-6 text-center">
-              <p className="font-dm text-sm text-ink-300">{t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
+              <p className="font-dm text-sm text-ink-300">{eventsRes.error ? loadFailedText(lang) : t("現在開催予定のイベントはありません", "There are no upcoming events right now.")}</p>
             </div>
           )}
         </div>
