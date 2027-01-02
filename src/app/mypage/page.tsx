@@ -4,6 +4,8 @@ import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth";
 import { decrypt } from "@/lib/encrypt";
+import { getLang } from "@/lib/getLang";
+import { pickText } from "@/lib/lang";
 import { getRankByLevel } from "@/lib/ranks";
 import { getJstParts } from "@/lib/date";
 import AppFooter from "@/components/AppFooter";
@@ -27,6 +29,7 @@ const SHORTCUTS = [
   {
     href: "/bookings",
     label: "予約済み",
+    labelEn: "My bookings",
     icon: (
       <svg {...iconProps}>
         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -38,6 +41,7 @@ const SHORTCUTS = [
   {
     href: "/events",
     label: "イベントを探す",
+    labelEn: "Find events",
     icon: (
       <svg {...iconProps}>
         <circle cx="11" cy="11" r="7" />
@@ -48,6 +52,7 @@ const SHORTCUTS = [
   {
     href: "/support",
     label: "お問い合わせ",
+    labelEn: "Contact us",
     icon: (
       <svg {...iconProps}>
         <path d="M21 12a8 8 0 01-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1121 12z" />
@@ -62,6 +67,9 @@ export default async function MyPage() {
   const supabase = createClient();
   const user = await getSessionUser(supabase);
   if (!user) redirect("/login");
+
+  const lang = await getLang();
+  const t = pickText(lang);
 
   const [{ data: profile }, { count: unreadSupport }] = await Promise.all([
     supabase
@@ -100,8 +108,8 @@ export default async function MyPage() {
     : null;
 
   return (
-    <main className="relative min-h-screen app-bg flex flex-col">
-      <Header />
+    <main lang={lang} className="relative min-h-screen app-bg flex flex-col">
+      <Header lang={lang} />
 
       <div className="w-full max-w-2xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-5">
         {/* プロフィール */}
@@ -111,7 +119,7 @@ export default async function MyPage() {
             <div className="inline-flex items-center gap-1 text-sage-600 border border-sage-200 rounded-full px-2.5 py-0.5">
               <RankIcon level={rank.level} size={13} />
               <span className="font-outfit text-xs font-semibold">{rank.nameEn}</span>
-              <span className="font-outfit text-[10px] text-sage-600/70">（{rank.nameJa}）</span>
+              {lang === "ja" && <span className="font-outfit text-[10px] text-sage-600/70">（{rank.nameJa}）</span>}
             </div>
             <p className="font-outfit text-xl font-semibold text-ink-700 mt-1.5 truncate">{displayName}</p>
             {user.email && <p className="font-dm text-xs text-ink-300 truncate">{user.email}</p>}
@@ -130,22 +138,22 @@ export default async function MyPage() {
             >
               {s.href === "/support" && (unreadSupport ?? 0) > 0 && (
                 <span
-                  aria-label="運営からの未読の返信があります"
+                  aria-label={t("運営からの未読の返信があります", "You have an unread reply from Hibi")}
                   className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500"
                 />
               )}
               {s.icon}
-              <span className="font-outfit text-xs font-medium text-ink-700">{s.label}</span>
+              <span className="font-outfit text-xs font-medium text-ink-700 text-center">{t(s.label, s.labelEn)}</span>
             </Link>
           ))}
         </section>
 
-        <SettingsMenu nickname={nickname} email={user.email} savedCard={savedCard} />
+        <SettingsMenu lang={lang} nickname={nickname} email={user.email} savedCard={savedCard} />
 
       </div>
 
-      <AppFooter />
-      <BottomNav />
+      <AppFooter lang={lang} />
+      <BottomNav lang={lang} />
     </main>
   );
 }

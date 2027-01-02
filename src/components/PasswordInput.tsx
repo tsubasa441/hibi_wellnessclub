@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { pickText, type Lang } from "@/lib/lang";
 
 type Props = {
   value: string;
@@ -8,9 +9,11 @@ type Props = {
   className: string;
   placeholder?: string;
   required?: boolean;
+  lang?: Lang;
 };
 
-export default function PasswordInput({ value, onChange, className, placeholder, required }: Props) {
+export default function PasswordInput({ value, onChange, className, placeholder, required, lang = "ja" }: Props) {
+  const t = pickText(lang);
   const [visible, setVisible] = useState(false);
 
   return (
@@ -26,7 +29,7 @@ export default function PasswordInput({ value, onChange, className, placeholder,
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? "パスワードを非表示にする" : "パスワードを表示する"}
+        aria-label={visible ? t("パスワードを非表示にする", "Hide password") : t("パスワードを表示する", "Show password")}
         className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-700 transition"
       >
         {visible ? (

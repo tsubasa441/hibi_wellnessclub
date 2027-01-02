@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { pickText, type Lang } from "@/lib/lang";
 import { createClient } from "@/lib/supabase/client";
 
 type NavItem = {
   href: string;
   label: string;
+  labelEn: string;
   // 「予約」はイベント一覧と予約済み一覧の両方で選択中にする
   matches: string[];
   icon: (active: boolean) => React.ReactNode;
@@ -28,6 +30,7 @@ const LEFT_ITEMS: NavItem[] = [
   {
     href: "/home",
     label: "ホーム",
+    labelEn: "Home",
     matches: ["/home"],
     icon: () => (
       <svg {...svgProps}>
@@ -39,6 +42,7 @@ const LEFT_ITEMS: NavItem[] = [
   {
     href: "/events",
     label: "予約",
+    labelEn: "Events",
     matches: ["/events", "/bookings"],
     icon: () => (
       <svg {...svgProps}>
@@ -54,6 +58,7 @@ const RIGHT_ITEMS: NavItem[] = [
   {
     href: "/impact",
     label: "インパクト",
+    labelEn: "Impact",
     matches: ["/impact"],
     icon: (active) => (
       <svg {...svgProps} fill={active ? "currentColor" : "none"}>
@@ -64,6 +69,7 @@ const RIGHT_ITEMS: NavItem[] = [
   {
     href: "/mypage",
     label: "マイページ",
+    labelEn: "My page",
     // お問い合わせ（/support）はマイページから開くため、マイページを選択中にする
     matches: ["/mypage", "/support"],
     icon: () => (
@@ -81,15 +87,18 @@ function isActive(pathname: string, item: NavItem) {
 
 function NavLink({
   item,
+  lang,
   pathname,
   dot = false,
   onNavigate,
 }: {
   item: NavItem;
+  lang: Lang;
   pathname: string;
   dot?: boolean;
   onNavigate: (href: string) => void;
 }) {
+  const t = pickText(lang);
   const active = isActive(pathname, item);
   return (
     <Link
@@ -100,15 +109,16 @@ function NavLink({
       <span className="relative">
         {item.icon(active)}
         {dot && (
-          <span aria-label="未読があります" className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-nav-bg" />
+          <span aria-label={t("未読があります", "Unread messages")} className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 ring-2 ring-nav-bg" />
         )}
       </span>
-      <span className={`font-outfit text-[10px] whitespace-nowrap ${active ? "font-medium" : ""}`}>{item.label}</span>
+      <span className={`font-outfit text-[10px] whitespace-nowrap ${active ? "font-medium" : ""}`}>{t(item.label, item.labelEn)}</span>
     </Link>
   );
 }
 
-export default function BottomNav() {
+export default function BottomNav({ lang = "ja" }: { lang?: Lang }) {
+  const t = pickText(lang);
   const pathname = usePathname();
   // 切り替えの間は今の画面が残るので、押した反応が見えるよう、押したタブを先に選択中にする（下ナビは画面ごとに作り直される）
   const [pressedHref, setPressedHref] = useState<string | null>(null);
@@ -141,7 +151,7 @@ export default function BottomNav() {
     <nav className="nm-nav-bottom fixed bottom-0 left-0 right-0 z-50">
       <div className="max-w-2xl mx-auto grid grid-cols-5 items-end px-2 pt-1 pb-2 sm:pb-3">
         {LEFT_ITEMS.map((item) => (
-          <NavLink key={item.href} item={item} pathname={activePath} onNavigate={setPressedHref} />
+          <NavLink key={item.href} item={item} lang={lang} pathname={activePath} onNavigate={setPressedHref} />
         ))}
 
         {/* チェックイン：画面中央の大きな丸ボタン。ホバーは他のタブと同じく、選択中と同じ sage-600 に変わる（選択中はホバーで変えない） */}
@@ -157,7 +167,7 @@ export default function BottomNav() {
             </svg>
           </span>
           <span className={`font-outfit text-[10px] whitespace-nowrap transition-colors duration-200 ${checkinActive ? "text-sage-600 font-medium" : "text-ink-500 group-hover:text-sage-600"}`}>
-            チェックイン
+            {t("チェックイン", "Check in")}
           </span>
         </Link>
 
@@ -165,6 +175,7 @@ export default function BottomNav() {
           <NavLink
             key={item.href}
             item={item}
+            lang={lang}
             pathname={activePath}
             onNavigate={setPressedHref}
             dot={item.href === "/mypage" && hasUnreadSupport && pathname !== "/support"}

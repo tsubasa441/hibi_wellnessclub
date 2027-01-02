@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import * as Sentry from "@sentry/nextjs";
 import PasswordInput from "@/components/PasswordInput";
+import { pickText, type Lang } from "@/lib/lang";
+import { translateSettingsMessage } from "@/lib/settingsMessages";
 import { validatePasswordFormat } from "@/lib/passwordPolicy";
 import { passwordUpdateErrorMessage } from "@/lib/passwordUpdateError";
 import { inputClass, labelClass } from "@/lib/authStyles";
@@ -13,14 +15,22 @@ import { useSquareCard, STORE_VERIFICATION } from "@/lib/useSquareCard";
 export type SavedCard = { brand: string | null; last4: string | null; expMonth: number | null; expYear: number | null } | null;
 
 type Props = {
+  lang: Lang;
   nickname: string;
   email: string | null;
   savedCard: SavedCard;
 };
 
+function cardExpiry(card: NonNullable<SavedCard>): string {
+  return `${String(card.expMonth).padStart(2, "0")}/${String(card.expYear).slice(-2)}`;
+}
+
 // マイページの設定メニュー（2026-10-16 にヘッダーの設定ドロワーから移設）
-export default function SettingsMenu({ nickname, email, savedCard }: Props) {
+export default function SettingsMenu({ lang, nickname, email, savedCard }: Props) {
   const router = useRouter();
+  const t = pickText(lang);
+  // エラーは日本語のまま保持し、表示するときに訳す（言語を切り替えても追従する）
+  const tr = (message: string | null) => message && translateSettingsMessage(lang, message);
   const [currentNickname, setCurrentNickname] = useState(nickname);
   const [editingNickname, setEditingNickname] = useState(false);
   const [nicknameInput, setNicknameInput] = useState(nickname);
@@ -211,9 +221,14 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
   async function handleDelete() {
     if (
       !confirm(
-        "退会しますか？\n\n" +
-          "アカウントと、ポイント・バッジ・お問い合わせ等のデータはすべて削除され、元に戻せません。予約・お支払いの記録だけは、個人が分からない形で残ります。\n\n" +
-          "この操作は取り消せません。"
+        t(
+          "退会しますか？\n\n" +
+            "アカウントと、ポイント・バッジ・お問い合わせ等のデータはすべて削除され、元に戻せません。予約・お支払いの記録だけは、個人が分からない形で残ります。\n\n" +
+            "この操作は取り消せません。",
+          "Delete your account?\n\n" +
+            "Your account and all related data, including points, badges and messages, will be permanently deleted. Only booking and payment records will be kept, in a form that does not identify you.\n\n" +
+            "This cannot be undone."
+        )
       )
     ) {
       return;
@@ -240,12 +255,12 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
   return (
     <div className="space-y-5">
       <section>
-        <h2 className="font-outfit text-sm font-semibold text-ink-500 tracking-wide mb-2 px-1">アカウント設定</h2>
+        <h2 className="font-outfit text-sm font-semibold text-ink-500 tracking-wide mb-2 px-1">{t("アカウント設定", "Account settings")}</h2>
         <div className="bg-white -mx-4 sm:mx-0">
           {/* ニックネーム変更 */}
           {editingNickname ? (
             <div className="px-5 py-4 border-b border-base-200">
-              <p className="font-outfit text-xs text-ink-300 mb-2">名前を変更する</p>
+              <p className="font-outfit text-xs text-ink-300 mb-2">{t("名前を変更する", "Change name")}</p>
               <input
                 value={nicknameInput}
                 onChange={(e) => setNicknameInput(e.target.value)}
@@ -254,7 +269,7 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
                 className="w-full border-0 border-b border-base-200 bg-transparent px-0.5 py-2.5 font-outfit text-sm text-ink-700 focus:outline-none focus:border-ink-500 transition"
               />
               {nicknameError && (
-                <p className="font-dm text-xs text-red-500 mt-2">{nicknameError}</p>
+                <p className="font-dm text-xs text-red-500 mt-2">{tr(nicknameError)}</p>
               )}
               <div className="flex gap-2 mt-3">
                 <button
@@ -262,7 +277,7 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
                   disabled={savingNickname}
                   className="bg-ink-500 text-white font-outfit text-xs font-medium px-4 py-2 rounded-sm hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60"
                 >
-                  {savingNickname ? "保存中..." : "保存する"}
+                  {savingNickname ? t("保存中...", "Saving...") : t("保存する", "Save")}
                 </button>
                 <button
                   onClick={() => {
@@ -272,31 +287,34 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
                   }}
                   className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition px-4 py-2"
                 >
-                  キャンセル
+                  {t("キャンセル", "Cancel")}
                 </button>
               </div>
             </div>
           ) : (
-            <MenuRow label="名前を変更する" sublabel={currentNickname} onClick={() => setEditingNickname(true)} />
+            <MenuRow label={t("名前を変更する", "Change name")} sublabel={currentNickname} onClick={() => setEditingNickname(true)} />
           )}
 
           {/* メールアドレス変更 */}
           {editingEmail ? (
             <div className="px-5 py-4 border-b border-base-200">
-              <p className="font-outfit text-xs text-ink-300 mb-2">メールアドレスを変更する</p>
+              <p className="font-outfit text-xs text-ink-300 mb-2">{t("メールアドレスを変更する", "Change email address")}</p>
               {emailRequested ? (
                 <div className="space-y-3">
                   <p className="font-dm text-xs text-ink-500 leading-relaxed">
-                    今のメールアドレスに確認メールをお送りしました。リンクを押すと、新しいメールアドレスにも確認メールが届きます。そのリンクを押すと、変更が完了します。それまでは、今のメールアドレスでログインしてください。
+                    {t(
+                      "今のメールアドレスに確認メールをお送りしました。リンクを押すと、新しいメールアドレスにも確認メールが届きます。そのリンクを押すと、変更が完了します。それまでは、今のメールアドレスでログインしてください。",
+                      "We have sent a confirmation email (in Japanese) to your current address. Open its link, and we will send another email to your new address. Open the link in that email to complete the change. Until then, please log in with your current address."
+                    )}
                   </p>
                   <button onClick={resetEmailForm} className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition">
-                    閉じる
+                    {t("閉じる", "Close")}
                   </button>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <p className={labelClass}>新しいメールアドレス</p>
+                    <p className={labelClass}>{t("新しいメールアドレス", "New email address")}</p>
                     <input
                       type="email"
                       value={newEmail}
@@ -308,89 +326,91 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
                     />
                   </div>
                   <div>
-                    <p className={labelClass}>現在のパスワード</p>
-                    <PasswordInput value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
+                    <p className={labelClass}>{t("現在のパスワード", "Current password")}</p>
+                    <PasswordInput lang={lang} value={emailPassword} onChange={(e) => setEmailPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
                   </div>
-                  {emailError && <p className="font-dm text-xs text-red-500">{emailError}</p>}
+                  {emailError && <p className="font-dm text-xs text-red-500">{tr(emailError)}</p>}
                   <div className="flex gap-2">
                     <button
                       onClick={handleRequestEmailChange}
                       disabled={savingEmail}
                       className="bg-ink-500 text-white font-outfit text-xs font-medium px-4 py-2 rounded-sm hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60"
                     >
-                      {savingEmail ? "送信中..." : "確認メールを送る"}
+                      {savingEmail ? t("送信中...", "Sending...") : t("確認メールを送る", "Send confirmation email")}
                     </button>
                     <button onClick={resetEmailForm} className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition px-4 py-2">
-                      キャンセル
+                      {t("キャンセル", "Cancel")}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <MenuRow label="メールアドレスを変更する" sublabel={email ?? undefined} onClick={() => setEditingEmail(true)} />
+            <MenuRow label={t("メールアドレスを変更する", "Change email address")} sublabel={email ?? undefined} onClick={() => setEditingEmail(true)} />
           )}
 
           {/* パスワード変更 */}
           {editingPassword ? (
             <div className="px-5 py-4 border-b border-base-200">
-              <p className="font-outfit text-xs text-ink-300 mb-2">パスワードを変更する</p>
+              <p className="font-outfit text-xs text-ink-300 mb-2">{t("パスワードを変更する", "Change password")}</p>
               {passwordDone ? (
                 <div className="space-y-3">
-                  <p className="font-dm text-xs text-ink-500">パスワードを変更しました。</p>
+                  <p className="font-dm text-xs text-ink-500">{t("パスワードを変更しました。", "Your password has been changed.")}</p>
                   <button onClick={resetPasswordForm} className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition">
-                    閉じる
+                    {t("閉じる", "Close")}
                   </button>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <p className={labelClass}>現在のパスワード</p>
-                    <PasswordInput value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
+                    <p className={labelClass}>{t("現在のパスワード", "Current password")}</p>
+                    <PasswordInput lang={lang} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
                   </div>
                   <div>
-                    <p className={labelClass}>新しいパスワード</p>
-                    <PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
-                    <p className="font-dm text-xs text-ink-300 mt-1">8〜15文字で、半角英大文字・英小文字・数字・記号をすべて含めてください</p>
+                    <p className={labelClass}>{t("新しいパスワード", "New password")}</p>
+                    <PasswordInput lang={lang} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={inputClass} placeholder="••••••••" />
+                    <p className="font-dm text-xs text-ink-300 mt-1">
+                      {t("8〜15文字で、半角英大文字・英小文字・数字・記号をすべて含めてください", "8–15 characters, including an uppercase letter, a lowercase letter, a number and a symbol")}
+                    </p>
                   </div>
                   <div>
-                    <p className={labelClass}>新しいパスワード（確認）</p>
-                    <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} placeholder="もう一度入力してください" />
+                    <p className={labelClass}>{t("新しいパスワード（確認）", "Confirm new password")}</p>
+                    <PasswordInput lang={lang} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} placeholder={t("もう一度入力してください", "Enter it again")} />
                   </div>
-                  {passwordError && <p className="font-dm text-xs text-red-500">{passwordError}</p>}
+                  {passwordError && <p className="font-dm text-xs text-red-500">{tr(passwordError)}</p>}
                   <div className="flex gap-2">
                     <button
                       onClick={handleSavePassword}
                       disabled={savingPassword}
                       className="bg-ink-500 text-white font-outfit text-xs font-medium px-4 py-2 rounded-sm hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60"
                     >
-                      {savingPassword ? "変更中..." : "変更する"}
+                      {savingPassword ? t("変更中...", "Changing...") : t("変更する", "Change")}
                     </button>
                     <button onClick={resetPasswordForm} className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition px-4 py-2">
-                      キャンセル
+                      {t("キャンセル", "Cancel")}
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <MenuRow label="パスワードを変更する" onClick={() => setEditingPassword(true)} />
+            <MenuRow label={t("パスワードを変更する", "Change password")} onClick={() => setEditingPassword(true)} />
           )}
 
           {/* クレジットカード */}
           {editingCard ? (
             <div className="px-5 py-4">
               <p className="font-outfit text-xs text-ink-300 mb-2">
-                {currentCard ? "カードを変更する" : "カードを登録する"}
+                {currentCard ? t("カードを変更する", "Change card") : t("カードを登録する", "Add a card")}
               </p>
               {process.env.NEXT_PUBLIC_SQUARE_ENVIRONMENT !== "production" && (
                 <p className="font-dm text-xs text-ink-300 mb-2">
-                  テスト環境です。ZIPは「00000」と入力してください
+                  {t("テスト環境です。ZIPは「00000」と入力してください", "Test environment. Enter 00000 as the ZIP code.")}
                 </p>
               )}
               <div id="settings-card-container" />
               {(cardSaveError || cardTokenizeError) && (
-                <p className="font-dm text-xs text-red-500 mt-2">{cardSaveError ?? cardTokenizeError}</p>
+                <p className="font-dm text-xs text-red-500 mt-2">{tr(cardSaveError ?? cardTokenizeError)}</p>
               )}
               <div className="flex gap-2 mt-3">
                 <button
@@ -398,20 +418,23 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
                   disabled={savingCard}
                   className="bg-ink-500 text-white font-outfit text-xs font-medium px-4 py-2 rounded-sm hover:bg-base-200 hover:text-ink-700 transition disabled:opacity-60"
                 >
-                  {savingCard ? "保存中..." : "保存する"}
+                  {savingCard ? t("保存中...", "Saving...") : t("保存する", "Save")}
                 </button>
                 <button onClick={resetCardForm} className="font-outfit text-xs text-ink-300 hover:text-ink-500 transition px-4 py-2">
-                  キャンセル
+                  {t("キャンセル", "Cancel")}
                 </button>
               </div>
             </div>
           ) : (
             <MenuRow
-              label="クレジットカードを設定する"
+              label={t("クレジットカードを設定する", "Credit card")}
               sublabel={
                 currentCard
-                  ? `${currentCard.brand ?? "カード"} •••• ${currentCard.last4}（有効期限 ${String(currentCard.expMonth).padStart(2, "0")}/${String(currentCard.expYear).slice(-2)}）`
-                  : "登録されていません"
+                  ? t(
+                      `${currentCard.brand ?? "カード"} •••• ${currentCard.last4}（有効期限 ${cardExpiry(currentCard)}）`,
+                      `${currentCard.brand ?? "Card"} •••• ${currentCard.last4} (expires ${cardExpiry(currentCard)})`
+                    )
+                  : t("登録されていません", "Not set")
               }
               onClick={() => setEditingCard(true)}
               showBorder={false}
@@ -421,12 +444,12 @@ export default function SettingsMenu({ nickname, email, savedCard }: Props) {
       </section>
 
       <section className="bg-white -mx-4 sm:mx-0">
-        <MenuRow label={loggingOut ? "ログアウト中..." : "ログアウト"} onClick={handleLogout} disabled={loggingOut} />
+        <MenuRow label={loggingOut ? t("ログアウト中...", "Logging out...") : t("ログアウト", "Log out")} onClick={handleLogout} disabled={loggingOut} />
         {deleteError && (
-          <p className="font-dm text-xs text-red-500 px-5 pt-4">{deleteError}</p>
+          <p className="font-dm text-xs text-red-500 px-5 pt-4">{tr(deleteError)}</p>
         )}
         <MenuRow
-          label={deleting ? "退会処理中..." : "退会"}
+          label={deleting ? t("退会処理中...", "Deleting...") : t("退会", "Delete account")}
           onClick={handleDelete}
           disabled={deleting}
           muted

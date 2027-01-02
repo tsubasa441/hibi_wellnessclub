@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import LangSwitch from "@/components/site/LangSwitch";
+import { pickText, type Lang } from "@/lib/lang";
 import { createClient } from "@/lib/supabase/client";
 
 // 設定（ニックネーム・パスワード・カード・ログアウト・退会）は 2026-10-16 にマイページ（/mypage）へ移設
-export default function Header() {
+// lang を渡した画面（マイページ）だけ、言語の切り替えを出す
+export default function Header({ lang }: { lang?: Lang }) {
+  const t = pickText(lang ?? "ja");
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
@@ -30,11 +34,14 @@ export default function Header() {
         <Link href="/home" className="inline-flex">
           <Image src="/images/hibi-logo.png" alt="Hibi" width={540} height={236} priority className="h-4 w-auto" />
         </Link>
-        {isAdmin && (
-          <Link href="/admin/events" className="font-outfit text-xs text-ink-700 hover:text-ink-800 transition">
-            管理画面
-          </Link>
-        )}
+        <div className="flex items-center gap-3">
+          {isAdmin && (
+            <Link href="/admin/events" className="font-outfit text-xs text-ink-700 hover:text-ink-800 transition">
+              {t("管理画面", "Admin")}
+            </Link>
+          )}
+          {lang && <LangSwitch lang={lang} plain />}
+        </div>
       </div>
     </header>
   );
