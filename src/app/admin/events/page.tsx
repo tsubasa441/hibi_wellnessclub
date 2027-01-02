@@ -11,6 +11,7 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   running: "ランニング",
   boxing: "ボクシング",
   pilates: "ピラティス",
+  agriculture: "農業体験",
 };
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {

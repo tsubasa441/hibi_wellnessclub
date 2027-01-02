@@ -124,13 +124,14 @@ export default async function ImpactPage() {
     return b ? earnedThisMonthIds.has(b.id) : false;
   }
 
-  // ---- スタンプカード（10個） ----
+  // ---- スタンプカード（11個） ----
   const STAMPS = [
     { conditionType: "monthly_first_running",  value: 1, mark: "Run",  name: "Running",  earnedClass: "bg-event-running" },
     { conditionType: "monthly_first_yoga",     value: 1, mark: "Yoga", name: "Yoga",     earnedClass: "bg-event-yoga" },
     { conditionType: "monthly_first_training", value: 1, mark: "Trn",  name: "Training", earnedClass: "bg-event-training" },
     { conditionType: "monthly_first_boxing",   value: 1, mark: "Box",  name: "Boxing",   earnedClass: "bg-event-boxing" },
     { conditionType: "monthly_first_pilates",  value: 1, mark: "Pil",  name: "Pilates",  earnedClass: "bg-event-pilates" },
+    { conditionType: "monthly_first_agriculture", value: 1, mark: "Agri", name: "Agriculture", earnedClass: "bg-event-agriculture" },
     { conditionType: "monthly_event_count",    value: 3, mark: "×3",   name: t("3回参加", "3 events"),  earnedClass: "bg-sage-600" },
     { conditionType: "monthly_event_count",    value: 5, mark: "×5",   name: t("5回参加", "5 events"),  earnedClass: "bg-sage-600" },
     { conditionType: "monthly_referral_count", value: 1, mark: t("1人", "1"),  name: t("1人招待", "1 friend"),  earnedClass: "bg-ink-500" },
@@ -209,7 +210,8 @@ export default async function ImpactPage() {
         <section aria-label={badgeHeading} className="bg-white -mx-4 sm:mx-0 px-4 py-5 sm:px-7 animate-fade-up animate-delay-200">
           <h2 className="font-outfit font-semibold text-base text-ink-700 mb-4">{badgeHeading}</h2>
 
-          <ul className="grid grid-cols-5 gap-x-2 gap-y-4">
+          {/* 11個。スマホは4列（4・4・3）、sm 以上は6列（種別の6個と、回数・招待の5個） */}
+          <ul className="grid grid-cols-4 sm:grid-cols-6 gap-x-2 gap-y-4">
             {STAMPS.map((s) => (
               <BadgeStamp
                 key={`${s.conditionType}-${s.value}`}
@@ -222,7 +224,7 @@ export default async function ImpactPage() {
             ))}
           </ul>
 
-          {/* バッジボーナス：10マスの目盛り（3・5・8・10個目にボーナス） */}
+          {/* バッジボーナス：10マスの目盛り（3・5・8・10個目にボーナス。11個でも最高は10個の400pt） */}
           <div className="mt-6 pt-5 border-t border-base-200">
             <div className="flex items-baseline justify-between mb-2">
               <p className="font-outfit text-sm font-medium text-ink-700">{t("バッジボーナス", "Badge bonus")}</p>

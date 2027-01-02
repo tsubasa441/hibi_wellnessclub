@@ -48,11 +48,12 @@ export async function checkEventBadges(
 
   // クラス種別初参加バッジ
   const typeMap: Record<string, string> = {
-    running:  "monthly_first_running",
-    yoga:     "monthly_first_yoga",
-    training: "monthly_first_training",
-    boxing:   "monthly_first_boxing",
-    pilates:  "monthly_first_pilates",
+    running:     "monthly_first_running",
+    yoga:        "monthly_first_yoga",
+    training:    "monthly_first_training",
+    boxing:      "monthly_first_boxing",
+    pilates:     "monthly_first_pilates",
+    agriculture: "monthly_first_agriculture",
   };
 
   for (const [type, conditionType] of Object.entries(typeMap)) {

@@ -54,7 +54,7 @@
   --color-event-boxing:   #2F4A6B;
   --color-event-training: #9A6D1E;
   --color-event-pilates:  #8A4F73;
-  --color-event-agriculture: #6B4A32;  /* 農業体験（/community の Program のみ） */
+  --color-event-agriculture: #6B4A32;  /* 農業体験 */
 }
 ```
 

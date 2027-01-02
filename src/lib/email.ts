@@ -225,6 +225,7 @@ function eventTypeLabel(type: string): string {
     running: "ランニング",
     boxing: "ボクシング",
     pilates: "ピラティス",
+    agriculture: "農業体験",
   };
   return map[type] ?? type;
 }

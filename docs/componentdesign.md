@@ -24,7 +24,7 @@
 | AuthShell | `src/components/AuthShell.tsx` | ログイン・新規登録（`/login`）・登録完了（`/register-complete`）・パスワード再設定（`/auth/verify`・`/auth/reset-password`）で共通の外枠（`nav-bg` の背景・ロゴ・白いカード）。`above` でカードの上（ログインのタブ）を差し込める。2026-10-22 に写真パネルの `AuthPhotoPanel` から置き換え |
 | BottomNav | `src/components/BottomNav.tsx` | 下部ナビゲーション（ホーム / 予約 / チェックイン（中央の丸ボタン） / インパクト / マイページ。下記「下ナビ」参照） |
 | RankIcon | `src/components/RankIcon.tsx` | ランクアイコン表示 |
-| EventTypeIcon | `src/components/EventTypeIcon.tsx` | イベント種別（yoga / running / boxing / training / pilates）の円形ピクトグラム。円の色は `globals.css` の `--color-event-*` トークン、図柄は Google Material Symbols（Rounded / Fill、Apache License 2.0）の白い塗りつぶしアイコン（`currentColor`）。ヨガ=`self_improvement`、ランニング=`directions_run`、ボクシング=`sports_mma`、トレーニング=`fitness_center`、ピラティス=`sports_gymnastics`、農業体験=`psychiatry`（芽。`/community` の Program だけで使い、イベント種別には無い。2026-12-31、依頼者が候補から選択）。イベント一覧（`/events`）のカード左側に表示する。`size="lg"`（80px）はトップページの Program のカード用。Server Component |
+| EventTypeIcon | `src/components/EventTypeIcon.tsx` | イベント種別（yoga / running / boxing / training / pilates / agriculture）の円形ピクトグラム。円の色は `globals.css` の `--color-event-*` トークン、図柄は Google Material Symbols（Rounded / Fill、Apache License 2.0）の白い塗りつぶしアイコン（`currentColor`）。ヨガ=`self_improvement`、ランニング=`directions_run`、ボクシング=`sports_mma`、トレーニング=`fitness_center`、ピラティス=`sports_gymnastics`、農業体験=`psychiatry`（芽。2026-12-31、依頼者が候補から選択。2027-01-02 にイベント種別にも追加）。イベント一覧（`/events`）のカード左側に表示する。`size="lg"`（80px）はトップページの Program のカード用。Server Component |
 | LoadFailed | `src/components/LoadFailed.tsx` | 会員情報を読めなかったときの画面（ホーム・インパクト）。「読み込めませんでした」と、再度開く・ログインし直す案内を出す。イベント一覧とホームの「直近のイベント」も、読み込みに失敗したときは「イベントはありません」ではなく同じ案内を出す（2027-01-02。以前のホームは、読めないと開発用の見本の名前・ポイントを表示していた） |
 | EventCard | `src/components/EventCard.tsx` | イベント一覧（`/events`）とホーム（予約済みイベント・次回のイベント）で共通のイベントカード。左に種別アイコン（`EventTypeIcon`）とその下に種別名のピル（左の列は幅 92px で固定し、種別名は中央揃え。種別名の長さでアイコンや右の文字の位置がずれないように。2026-10-25、依頼者の指摘。同日、種別名のピルの枠・背景を外して文字だけにした）、右に日時（`2026/11/10(火) 16:00 - 17:00`、24時間表記・JST）・イベント名・開催場所（ピンのアイコン付き）。料金・定員は出さない（2026-10-18、依頼者の指定）。カード全体がイベント詳細へのリンクで、右下に「詳しく見る ›」（`sage-600`。ホバーで矢印が右へ少し動く。2026-10-27、依頼者の指定）。Server Component |
 | RefreshAt | `src/components/RefreshAt.tsx` | 画面を開いたまま指定の時刻を過ぎたら `router.refresh()` で表示を取り直す（何も描画しない）。ホーム・予約済みイベント・チェックイン画面で、表示中のイベントの一番早い終了時刻を渡し、終了したイベントのカードを自動で消す。24時間より先の時刻は見送る。Client Component |
@@ -232,7 +232,7 @@
 
 2026-10-20 に依頼者の指定（グラフィックで見せる）で作り直し。表示する情報は従来と同じ。上から3枚のカード：
 1. **年輪**（`bg-sage-600`・白文字）：`GrowthRings`、いまのランク（英名＋和名）、累計参加回数（`font-bebas` の大きな数字）、次のランクまでの回数、ポイント、「ランクについて」（`RankGuideModal` の `triggerClassName` で白文字）。スマホも sm 以上も、年輪を左・文字を右（左揃え）に横並び。年輪はスマホ 112px・sm 以上 180px（2026-10-24、カードが高いとの指摘でスマホの縦並びをやめた）
-2. **今月のバッジ**：見出し「n月のバッジ」のみ（右にあった「参加 n回・招待 n人」は 2026-10-21 に依頼者の指定で削除）。10個のバッジを5列のスタンプで並べる（クラス初参加は種別の色、参加回数は `sage-600`、招待は `ink-500`。未取得は点線の輪）。下にバッジボーナスを10マスの目盛り（3・5・8・10個目に 100・200・300・400。2026-10-25 に9マス・300／500／1000 から変更）で表示
+2. **今月のバッジ**：見出し「n月のバッジ」のみ（右にあった「参加 n回・招待 n人」は 2026-10-21 に依頼者の指定で削除）。11個のバッジを、スマホは4列・sm 以上は6列のスタンプで並べる（2027-01-02 に農業体験を加え、10個・5列から変更）（クラス初参加は種別の色、参加回数は `sage-600`、招待は `ink-500`。未取得は点線の輪）。下にバッジボーナスを10マスの目盛り（3・5・8・10個目に 100・200・300・400。2026-10-25 に9マス・300／500／1000 から変更）で表示
 3. **あなたから広がった幸せ**：`ReachRipple` と人数、招待の3ステップ、紹介コード、`ReferralShare`
 
 `ProfileCard` はホーム専用になった（インパクトでは使わない）。

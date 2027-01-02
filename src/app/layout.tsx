@@ -26,7 +26,7 @@ const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-
 const zenKaku = Zen_Kaku_Gothic_New({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-zenkaku", display: "swap", preload: false });
 
 const SITE_TITLE = "Hibi | ウェルネスコミュニティ";
-const SITE_DESCRIPTION = "ヨガ・トレーニング・ランニング・ボクシング・ピラティスのフィットネスイベントに参加しよう";
+const SITE_DESCRIPTION = "ヨガ・トレーニング・ランニング・ボクシング・ピラティス・農業体験のイベントに参加しよう";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),

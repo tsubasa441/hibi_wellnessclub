@@ -15,6 +15,7 @@ const EVENT_TYPE_OPTIONS = [
   { value: "running", label: "ランニング" },
   { value: "boxing", label: "ボクシング" },
   { value: "pilates", label: "ピラティス" },
+  { value: "agriculture", label: "農業体験" },
 ];
 
 const STATUS_OPTIONS = [

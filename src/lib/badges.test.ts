@@ -45,6 +45,20 @@ describe("checkEventBadges", () => {
     expect(from).toHaveBeenCalledTimes(3);
   });
 
+  it("農業体験に初参加すると、Agriculture First を判定する", async () => {
+    const { supabase, from } = createSupabaseMock();
+    const eq = vi.fn();
+    from.mockReturnValueOnce(chainable({ data: [{ event_type: "agriculture" }] })); // bookings
+    from.mockReturnValueOnce(chainable({ data: { id: "badge-agriculture-first" } }, { eq })); // badges select
+    const insert = vi.fn();
+    from.mockReturnValueOnce(chainable(undefined, { insert })); // user_badges insert
+
+    await checkEventBadges(supabase, "user-1");
+
+    expect(eq).toHaveBeenCalledWith("condition_type", "monthly_first_agriculture");
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ badge_id: "badge-agriculture-first" }));
+  });
+
   it("対象月を渡すと、その月のチェックインで数え、その月の period で付与する（月初の cron 用）", async () => {
     const { supabase, from } = createSupabaseMock();
     const gte = vi.fn();

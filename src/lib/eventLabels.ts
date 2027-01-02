@@ -7,6 +7,7 @@ const TYPE_LABELS: Record<string, { ja: string; en: string }> = {
   running: { ja: "ランニング", en: "Running" },
   boxing: { ja: "ボクシング", en: "Boxing" },
   pilates: { ja: "ピラティス", en: "Pilates" },
+  agriculture: { ja: "農業体験", en: "Agriculture" },
 };
 
 const DAYS_JA = ["日", "月", "火", "水", "木", "金", "土"];

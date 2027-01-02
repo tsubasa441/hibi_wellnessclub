@@ -64,7 +64,7 @@
 | id | uuid | PK |
 | title | text | イベント名 |
 | description | text | 説明文 |
-| event_type | text | yoga / training / running / boxing / pilates |
+| event_type | text | yoga / training / running / boxing / pilates / agriculture（農業体験。2027-01-02 追加、`041_add_agriculture_event_type.sql`） |
 | start_at | timestamptz | 開催日時 |
 | end_at | timestamptz | 終了日時 |
 | location | text | 開催場所 |
@@ -124,7 +124,7 @@
 | id | uuid | PK |
 | name | text | バッジ名 |
 | description | text | 説明 |
-| condition_type | text | monthly_first_running / monthly_first_yoga / monthly_first_training / monthly_first_boxing / monthly_first_pilates / monthly_event_count / monthly_referral_count |
+| condition_type | text | monthly_first_running / monthly_first_yoga / monthly_first_training / monthly_first_boxing / monthly_first_pilates / monthly_first_agriculture / monthly_event_count / monthly_referral_count |
 | condition_value | integer | 達成条件の数値 |
 | icon_url | text | アイコン画像 |
 
@@ -280,7 +280,7 @@ API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` �
 | 月間全イベント参加ボーナス | 500pt | 月末を過ぎた後、ホーム画面ロード時（その月の公開イベントすべてに**チェックイン済み**の場合） | なし |
 | 紹介者への報酬 | 200pt | 被紹介者が初めてイベントにチェックインした時点（`POST /api/bookings/[id]/checkin` から `src/lib/referrals.ts` の `checkAndAwardReferralReward` を呼ぶ。付与漏れの保険として被紹介者のホーム画面ロード時にも呼ぶ。冪等）。2026-10-18 に「イベント終了後のホーム画面ロード時」から変更 | なし |
 | 被紹介者への報酬 | 200pt | 同上（紹介者分と同時に付与） | なし |
-| バッジ獲得数ボーナス（月次） | 3〜4個:100pt / 5〜7個:200pt / 8〜9個:300pt / 10個:400pt（2026-10-25 に 3個:300 / 5個:500 / 9個:1000 から変更） | 翌月1日 Cron 実行時 | なし |
+| バッジ獲得数ボーナス（月次） | 3〜4個:100pt / 5〜7個:200pt / 8〜9個:300pt / 10個以上:400pt（2026-10-25 に 3個:300 / 5個:500 / 9個:1000 から変更） | 翌月1日 Cron 実行時 | なし |
 
 **キャンセル時のポイント取り消し：** 予約キャンセル時、`event_participation` で付与済みのポイントを `points_log` から削除し `profiles.points` から減算する。`decrement_points` RPC を使用（最低0ptで保護）。
 
@@ -306,13 +306,14 @@ API のレート制限用の内部管理テーブル。`src/lib/rateLimit.ts` �
 | Training First | 今月トレーニングクラスに初参加 | monthly_first_training | 1 |
 | Boxing First | 今月ボクシングクラスに初参加 | monthly_first_boxing | 1 |
 | Pilates First | 今月ピラティスクラスに初参加 | monthly_first_pilates | 1 |
+| Agriculture First | 今月農業体験に初参加 | monthly_first_agriculture | 1 |
 | 3 Classes | 今月3回クラスに参加 | monthly_event_count | 3 |
 | 5 Classes | 今月5回クラスに参加 | monthly_event_count | 5 |
 | Bridge Builder | 今月友人を1人招待 | monthly_referral_count | 1 |
 | Community Recruiter | 今月友人を3人招待 | monthly_referral_count | 3 |
 | Ambassador | 今月友人を5人招待 | monthly_referral_count | 5 |
 
-バッジ自体にポイント付与はなく、月間の獲得数に応じたボーナスポイント（3〜4個:100pt / 5〜7個:200pt / 8〜9個:300pt / 10個:400pt、最高ティアのみ付与。2026-10-25 変更）を翌月1日の Cron で一括付与する（4. ポイント設計を参照）。
+バッジ自体にポイント付与はなく、月間の獲得数に応じたボーナスポイント（3〜4個:100pt / 5〜7個:200pt / 8〜9個:300pt / 10個以上:400pt、最高ティアのみ付与。2026-10-25 変更）を翌月1日の Cron で一括付与する（4. ポイント設計を参照）。
 
 ---
 
