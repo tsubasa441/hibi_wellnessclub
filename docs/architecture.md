@@ -82,7 +82,7 @@ src/
 │   │   └── CheckInButton.tsx   # チェックインボタン（開始30分前〜開始15分後のみ活性。受付時間は src/lib/checkinWindow.ts。size="lg" は /checkin 用の大きなボタン。Client Component）
 │   ├── checkin/page.tsx        # チェックイン（下ナビ中央。本日開催の予約を大きなボタンでチェックイン。無ければ次の予約を案内）
 │   ├── mypage/page.tsx         # マイページ（プロフィール・ショートカット・アカウント設定。法定ページへのリンクは最下部のフッター）
-│   ├── faq/page.tsx            # よくあるご質問（質問と回答はページ内の定数。details/summary で開閉。認証不要）
+│   ├── faq/page.tsx            # よくあるご質問（質問と回答はページ内の定数。details/summary で開閉。認証必須）
 │   ├── links/page.tsx           # トップページ（/）へ移るだけ（共有済みの URL 用）
 │   ├── support/page.tsx        # お問い合わせ（運営とのチャット。開いた時点で運営からの返信を既読にする）
 │   ├── auth/

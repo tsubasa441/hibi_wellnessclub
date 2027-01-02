@@ -1,12 +1,18 @@
+import { redirect } from "next/navigation";
 import AppFooter from "@/components/AppFooter";
 import BottomNav from "@/components/BottomNav";
 import Header from "@/components/Header";
+import { getSessionUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
 import { FAQ } from "./faqContent";
 
-// ログイン後のフッター（AppFooter）から開く。個人の情報を表示しないため未ログインでも閲覧できる（2026-10-24、依頼者の指定）
+// ログイン後のフッター（AppFooter）から開く。2027-01-02、依頼者の指定で、ほかのログイン後の画面と同じくログイン必須にした
 export default async function FaqPage() {
+  const user = await getSessionUser(createClient());
+  if (!user) redirect("/login");
+
   const lang = await getLang();
   const t = pickText(lang);
 

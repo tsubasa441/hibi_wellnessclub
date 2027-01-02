@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/auth";
 import { getLang } from "@/lib/getLang";
 import { pickText } from "@/lib/lang";
 import AppFooter from "@/components/AppFooter";
@@ -11,9 +13,12 @@ import { loadFailedText } from "@/components/LoadFailed";
 import ReserveTabs from "@/components/ReserveTabs";
 
 export default async function EventsPage() {
+  const supabase = createClient();
+  const user = await getSessionUser(supabase);
+  if (!user) redirect("/login");
+
   const lang = await getLang();
   const t = pickText(lang);
-  const supabase = createClient();
   const now = new Date().toISOString();
   const { data: events, error } = await supabase
     .from("events")

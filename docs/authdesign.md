@@ -155,9 +155,13 @@ Supabase Auth を使用。メールアドレス + パスワード認証のみ。
 | `/checkin` | `/login` にリダイレクト |
 | `/mypage` | `/login` にリダイレクト |
 | `/support` | `/login` にリダイレクト |
-| `/events/[id]` | `/login` にリダイレクト（イベント詳細も認証必須。一覧 `/events` 自体は未認証でも閲覧できる） |
+| `/events` | `/login` にリダイレクト（2027-01-02、依頼者の指定で未認証の閲覧をやめた） |
+| `/faq` | `/login` にリダイレクト（同上） |
+| `/events/[id]` | `/login` にリダイレクト |
 | `/events/[id]/checkout` | `/login` にリダイレクト |
 | `/admin/*` | 未認証は `/login` へ、認証済みでも `is_admin` でなければ `/home` へリダイレクト |
+
+ログインなしで開ける画面は、公開ページ（`/`・`/community`・`/shop`）、法定ページ、ログイン・登録完了・パスワード再設定・メールアドレス変更の確認だけ。新しい画面の確認漏れは `src/lib/pageAccess.test.ts` で検出する。
 
 認証チェックは各 Server Component の先頭で行う：
 
